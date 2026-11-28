@@ -105,7 +105,7 @@ class Config(context: Context) : BaseConfig(context) {
         set(groupSubsequentCalls) = prefs.edit().putBoolean(GROUP_SUBSEQUENT_CALLS, groupSubsequentCalls).apply()
 
     var openDialPadAtLaunch: Boolean
-        get() = prefs.getBoolean(OPEN_DIAL_PAD_AT_LAUNCH, false)
+        get() = prefs.getBoolean(OPEN_DIAL_PAD_AT_LAUNCH, true)
         set(openDialPad) = prefs.edit().putBoolean(OPEN_DIAL_PAD_AT_LAUNCH, openDialPad).apply()
 
     var disableProximitySensor: Boolean
