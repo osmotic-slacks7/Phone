@@ -48,6 +48,7 @@
 
         <org.fossify.commons.views.MyRecyclerView
             android:id="@+id/dialpad_list"
+            android:visibility="gone"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:clipToPadding="false"
@@ -58,6 +59,7 @@
 
         <com.reddit.indicatorfastscroll.FastScrollerView
             android:id="@+id/letter_fastscroller"
+            android:visibility="gone"
             android:layout_width="32dp"
             android:layout_height="0dp"
             android:gravity="top"
@@ -68,6 +70,7 @@
 
         <com.reddit.indicatorfastscroll.FastScrollerThumbView
             android:id="@+id/letter_fastscroller_thumb"
+            android:visibility="gone"
             android:layout_width="@dimen/fab_size"
             android:layout_height="0dp"
             android:layout_marginEnd="@dimen/activity_margin"
@@ -77,6 +80,7 @@
 
         <TextView
             android:id="@+id/dialpad_divider"
+            android:visibility="gone"
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:background="@drawable/divider"
