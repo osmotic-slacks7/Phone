@@ -95,4 +95,7 @@
         Haven't found some strings? There's more at
         https://github.com/FossifyOrg/Commons/tree/master/commons/src/main/res
     -->
+    <string name="keypad_tab">Keypad</string>
+    <string name="recents_tab">Recents</string>
+    <string name="voicemail">Voicemail</string>
 </resources>
