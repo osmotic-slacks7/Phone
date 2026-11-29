@@ -1,7 +1,6 @@
 package org.fossify.phone.activities
 
 import android.annotation.SuppressLint
-import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.LayerDrawable
@@ -836,16 +835,13 @@ class CallActivity : SimpleActivity() {
             window.addFlags(
                 WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
                     or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
-                    or WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD
                     or WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
             )
         }
 
-        if (isOreoPlus()) {
-            (getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager).requestDismissKeyguard(this, null)
-        } else {
-            window.addFlags(WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD)
-        }
+        // Show the call screen on top of the lock screen without asking to unlock, like Samsung's
+        // Phone app. Asking to dismiss the keyguard here put the PIN or fingerprint prompt over
+        // an incoming call on secure lock screens, so the call couldn't be answered straight away.
 
         try {
             val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
