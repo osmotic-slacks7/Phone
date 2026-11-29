@@ -40,9 +40,15 @@ import org.fossify.phone.fragments.ContactsFragment
 import org.fossify.phone.fragments.FavoritesFragment
 import org.fossify.phone.fragments.MyViewPagerFragment
 import org.fossify.phone.fragments.RecentsFragment
+import org.fossify.phone.helpers.EXTRA_DIALPAD_AS_TAB
+import org.fossify.phone.helpers.EXTRA_OPEN_TAB
+import org.fossify.phone.helpers.KeypadBottomBarItem
 import org.fossify.phone.helpers.OPEN_DIAL_PAD_AT_LAUNCH
 import org.fossify.phone.helpers.RecentsHelper
+import org.fossify.phone.helpers.setupKeypadBottomBar
+import org.fossify.phone.helpers.skipScreenAnimation
 import org.fossify.phone.helpers.tabsList
+import org.fossify.phone.helpers.updateKeypadBottomBarSelection
 import org.fossify.phone.models.Events
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
@@ -65,7 +71,7 @@ class MainActivity : SimpleActivity() {
         appLaunched(BuildConfig.APPLICATION_ID)
         setupOptionsMenu()
         refreshMenuItems()
-        setupEdgeToEdge(padBottomImeAndSystem = listOf(binding.mainTabsHolder))
+        setupEdgeToEdge(padBottomImeAndSystem = listOf(binding.mainBottomBar.root))
 
         EventBus.getDefault().register(this)
         launchedDialer = savedInstanceState?.getBoolean(OPEN_DIAL_PAD_AT_LAUNCH) ?: false
@@ -121,6 +127,7 @@ class MainActivity : SimpleActivity() {
 
         updateTextColors(binding.mainHolder)
         setupTabColors()
+        setupMainBottomBar()
 
         getAllFragments().forEach {
             it?.setupColors(getProperTextColor(), getProperPrimaryColor(), getProperPrimaryColor())
@@ -394,11 +401,16 @@ class MainActivity : SimpleActivity() {
                     wantedTab = binding.mainTabsHolder.tabCount - 1
                 }
 
+                // open the tab picked on the dialpad's bottom bar
+                getRequestedTabIndex(intent)?.let { wantedTab = it }
+
                 binding.mainTabsHolder.getTabAt(wantedTab)?.select()
                 refreshMenuItems()
             }, 100L)
         }
 
+        // the bottom bar's Keypad item replaces the floating dialpad button
+        binding.mainDialpadButton.beGone()
         binding.mainDialpadButton.setOnClickListener {
             launchDialpad()
         }
@@ -407,7 +419,7 @@ class MainActivity : SimpleActivity() {
             refreshMenuItems()
         }
 
-        if (config.openDialPadAtLaunch && !launchedDialer) {
+        if (config.openDialPadAtLaunch && !launchedDialer && !intent.hasExtra(EXTRA_OPEN_TAB)) {
             launchDialpad()
             launchedDialer = true
         }
@@ -435,6 +447,7 @@ class MainActivity : SimpleActivity() {
                 getCurrentFragment()?.onSearchQueryChanged(binding.mainMenu.getCurrentQuery())
                 binding.viewPager.currentItem = it.position
                 updateBottomTabItemColors(it.customView, true, getSelectedTabDrawableIds()[it.position])
+                updateKeypadBottomBarSelection(binding.mainBottomBar, getBottomBarItem(it.position))
 
                 val lastPosition = binding.mainTabsHolder.tabCount - 1
                 if (it.position == lastPosition && config.showTabs and TAB_CALL_HISTORY > 0) {
@@ -443,7 +456,8 @@ class MainActivity : SimpleActivity() {
             }
         )
 
-        binding.mainTabsHolder.beGoneIf(binding.mainTabsHolder.tabCount == 1)
+        // the Keypad / Recents / Contacts bar replaces the tab row
+        binding.mainTabsHolder.beGone()
         storedShowTabs = config.showTabs
         storedStartNameWithSurname = config.startNameWithSurname
     }
@@ -488,8 +502,61 @@ class MainActivity : SimpleActivity() {
 
     private fun launchDialpad() {
         Intent(applicationContext, DialpadActivity::class.java).apply {
+            putExtra(EXTRA_DIALPAD_AS_TAB, true)
+            addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
             startActivity(this)
         }
+        skipScreenAnimation()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        getRequestedTabIndex(intent)?.let {
+            binding.mainTabsHolder.getTabAt(it)?.select()
+        }
+        skipScreenAnimation()
+    }
+
+    private fun setupMainBottomBar() {
+        val showTabs = config.showTabs
+        setupKeypadBottomBar(
+            bar = binding.mainBottomBar,
+            selected = getBottomBarItem(binding.viewPager.currentItem),
+            showRecents = showTabs and TAB_CALL_HISTORY != 0,
+            showContacts = showTabs and (TAB_CONTACTS or TAB_FAVORITES) != 0
+        ) { item ->
+            when (item) {
+                KeypadBottomBarItem.KEYPAD -> launchDialpad()
+                KeypadBottomBarItem.RECENTS -> selectTabByMask(TAB_CALL_HISTORY)
+                KeypadBottomBarItem.CONTACTS -> selectTabByMask(TAB_CONTACTS) || selectTabByMask(TAB_FAVORITES)
+            }
+        }
+    }
+
+    private fun getShownTabMasks() = tabsList.filter { config.showTabs and it != 0 }
+
+    private fun getBottomBarItem(position: Int): KeypadBottomBarItem {
+        return if (getShownTabMasks().getOrNull(position) == TAB_CALL_HISTORY) {
+            KeypadBottomBarItem.RECENTS
+        } else {
+            KeypadBottomBarItem.CONTACTS
+        }
+    }
+
+    private fun selectTabByMask(mask: Int): Boolean {
+        val index = getShownTabMasks().indexOf(mask)
+        if (index == -1) {
+            return false
+        }
+
+        binding.mainTabsHolder.getTabAt(index)?.select()
+        return true
+    }
+
+    private fun getRequestedTabIndex(intent: Intent?): Int? {
+        val mask = intent?.getIntExtra(EXTRA_OPEN_TAB, 0) ?: 0
+        return getShownTabMasks().indexOf(mask).takeIf { mask != 0 && it != -1 }
     }
 
     fun refreshFragments() {

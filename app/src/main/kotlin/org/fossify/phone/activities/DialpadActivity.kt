@@ -3,6 +3,7 @@ package org.fossify.phone.activities
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.database.Cursor
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -21,6 +22,8 @@ import androidx.core.net.toUri
 import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
+import java.util.Locale
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.fossify.commons.extensions.applyColorFilter
@@ -36,6 +39,7 @@ import org.fossify.commons.extensions.isDefaultDialer
 import org.fossify.commons.extensions.normalizeString
 import org.fossify.commons.extensions.onTextChangeListener
 import org.fossify.commons.extensions.performHapticFeedback
+import org.fossify.commons.extensions.showErrorToast
 import org.fossify.commons.extensions.updateTextColors
 import org.fossify.commons.extensions.value
 import org.fossify.commons.extensions.viewBinding
@@ -45,6 +49,9 @@ import org.fossify.commons.helpers.LOWER_ALPHA_INT
 import org.fossify.commons.helpers.MyContactsContentProvider
 import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.commons.helpers.REQUEST_CODE_SET_DEFAULT_DIALER
+import org.fossify.commons.helpers.TAB_CALL_HISTORY
+import org.fossify.commons.helpers.TAB_CONTACTS
+import org.fossify.commons.helpers.TAB_FAVORITES
 import org.fossify.commons.helpers.isOreoPlus
 import org.fossify.commons.models.contacts.Contact
 import org.fossify.phone.R
@@ -61,11 +68,14 @@ import org.fossify.phone.extensions.startAddContactIntent
 import org.fossify.phone.extensions.startCallWithConfirmationCheck
 import org.fossify.phone.extensions.startContactDetailsIntent
 import org.fossify.phone.helpers.DIALPAD_TONE_LENGTH_MS
+import org.fossify.phone.helpers.EXTRA_DIALPAD_AS_TAB
+import org.fossify.phone.helpers.EXTRA_OPEN_TAB
+import org.fossify.phone.helpers.KeypadBottomBarItem
 import org.fossify.phone.helpers.RecentsHelper
 import org.fossify.phone.helpers.ToneGeneratorHelper
+import org.fossify.phone.helpers.setupKeypadBottomBar
+import org.fossify.phone.helpers.skipScreenAnimation
 import org.fossify.phone.models.SpeedDial
-import java.util.Locale
-import kotlin.math.roundToInt
 
 class DialpadActivity : SimpleActivity() {
     private val binding by viewBinding(ActivityDialpadBinding::inflate)
@@ -211,10 +221,11 @@ class DialpadActivity : SimpleActivity() {
         binding.apply {
             val callIcon = resources.getColoredDrawableWithColor(
                 drawableId = R.drawable.ic_phone_vector,
-                color = properPrimaryColor.getContrastColor()
+                color = Color.WHITE
             )
             dialpadCallButton.setImageDrawable(callIcon)
-            dialpadCallButton.background.applyColorFilter(properPrimaryColor)
+            // green like a standard phone app, whatever the theme colour
+            dialpadCallButton.background.applyColorFilter(getColor(R.color.call_button_green))
 
             letterFastscroller.textColor = getProperTextColor().getColorStateList()
             letterFastscroller.pressedTextColor = properPrimaryColor
@@ -228,7 +239,63 @@ class DialpadActivity : SimpleActivity() {
         super.onResume()
         updateTextColors(binding.dialpadHolder)
         binding.dialpadClearChar.applyColorFilter(getProperTextColor())
-        setupTopAppBar(binding.dialpadAppbar, NavigationIcon.Arrow)
+        binding.dialpadWrapper.dialpad1Voicemail.applyColorFilter(getProperTextColor())
+
+        // As a tab of the bottom bar, the dialpad has no back arrow or title, like Samsung's keypad.
+        setupTopAppBar(binding.dialpadAppbar, if (isOpenedAsTab) NavigationIcon.None else NavigationIcon.Arrow)
+        if (isOpenedAsTab) {
+            binding.dialpadToolbar.title = ""
+        }
+        setupDialpadBottomBar()
+    }
+
+    override fun onBackPressedCompat(): Boolean {
+        // Leaving the Keypad tab closes the app, as it does from the Recents and Contacts tabs.
+        if (isOpenedAsTab) {
+            finishAffinity()
+            return true
+        }
+
+        return false
+    }
+
+    private val isOpenedAsTab: Boolean
+        get() = intent.getBooleanExtra(EXTRA_DIALPAD_AS_TAB, false)
+
+    private fun setupDialpadBottomBar() {
+        val showTabs = config.showTabs
+        setupKeypadBottomBar(
+            bar = binding.dialpadBottomBar,
+            selected = KeypadBottomBarItem.KEYPAD,
+            showRecents = showTabs and TAB_CALL_HISTORY != 0,
+            showContacts = showTabs and (TAB_CONTACTS or TAB_FAVORITES) != 0
+        ) { item ->
+            when (item) {
+                KeypadBottomBarItem.RECENTS -> openMainScreenTab(TAB_CALL_HISTORY)
+                KeypadBottomBarItem.CONTACTS -> openMainScreenTab(TAB_CONTACTS)
+                KeypadBottomBarItem.KEYPAD -> Unit
+            }
+        }
+    }
+
+    private fun openMainScreenTab(tab: Int) {
+        Intent(this, MainActivity::class.java).apply {
+            putExtra(EXTRA_OPEN_TAB, tab)
+            addFlags(
+                Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NO_ANIMATION
+            )
+            startActivity(this)
+        }
+        finish()
+        skipScreenAnimation()
+    }
+
+    private fun callVoicemail() {
+        try {
+            startActivity(Intent(Intent.ACTION_CALL, Uri.fromParts("voicemail", "", null)))
+        } catch (e: Exception) {
+            showErrorToast(e)
+        }
     }
 
     private fun setupOptionsMenu() {
@@ -463,6 +530,11 @@ class DialpadActivity : SimpleActivity() {
             if (result) {
                 stopDialpadTone(char)
                 clearChar(view)
+            } else if (char == '1' && binding.dialpadInput.value.length == 1) {
+                // long-pressing 1 calls voicemail when no speed dial is set for it
+                stopDialpadTone(char)
+                clearChar(view)
+                callVoicemail()
             }
         }
     }
@@ -511,5 +583,5 @@ class DialpadActivity : SimpleActivity() {
     }
 }
 
-private const val DIALPAD_NUMBER_SCALE = 1.3f
+private const val DIALPAD_NUMBER_SCALE = 1.17f
 private const val DIALPAD_LETTER_SCALE = 1.15f

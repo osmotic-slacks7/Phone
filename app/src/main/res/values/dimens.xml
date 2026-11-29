@@ -19,4 +19,9 @@
     <dimen name="dialpad_text_size">28dp</dimen>
     <dimen name="dialpad_key_extra_padding">10dp</dimen>
     <dimen name="dialpad_letters_text_size">12dp</dimen>
+    <dimen name="bottom_bar_corner_radius">32dp</dimen>
+    <dimen name="bottom_bar_item_corner_radius">28dp</dimen>
+    <dimen name="bottom_bar_item_min_width">96dp</dimen>
+    <dimen name="bottom_bar_icon_size">24dp</dimen>
+    <dimen name="dialpad_voicemail_icon_size">20dp</dimen>
 </resources>

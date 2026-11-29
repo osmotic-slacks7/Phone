@@ -232,7 +232,7 @@ class CallActivity : SimpleActivity() {
             }
         )
 
-        arrayOf(dialpadClose, callSimImage, dialpadClearChar).forEach {
+        arrayOf(dialpadClose, callSimImage, dialpadClearChar, dialpadInclude.dialpad1Voicemail).forEach {
             it.applyColorFilter(getProperTextColor())
         }
 
