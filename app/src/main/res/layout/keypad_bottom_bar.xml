@@ -5,13 +5,15 @@
     android:id="@+id/bottom_bar_holder"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     android:paddingTop="@dimen/medium_margin"
     android:paddingBottom="@dimen/bottom_bar_bottom_gap">
 
     <LinearLayout
         android:id="@+id/bottom_bar"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_height="@dimen/bottom_bar_height"
         android:layout_gravity="center_horizontal"
         android:background="@drawable/bottom_bar_background"
         android:elevation="@dimen/small_margin"
@@ -21,7 +23,7 @@
         <LinearLayout
             android:id="@+id/bottom_bar_keypad"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:background="@drawable/bottom_bar_item_background"
             android:clickable="true"
             android:focusable="true"
@@ -29,7 +31,7 @@
             android:minWidth="@dimen/bottom_bar_item_min_width"
             android:orientation="vertical"
             android:paddingHorizontal="@dimen/activity_margin"
-            android:paddingVertical="@dimen/medium_margin">
+            android:paddingVertical="@dimen/small_margin">
 
             <ImageView
                 android:id="@+id/bottom_bar_keypad_icon"
@@ -51,7 +53,7 @@
         <LinearLayout
             android:id="@+id/bottom_bar_recents"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:background="@drawable/bottom_bar_item_background"
             android:clickable="true"
             android:focusable="true"
@@ -59,7 +61,7 @@
             android:minWidth="@dimen/bottom_bar_item_min_width"
             android:orientation="vertical"
             android:paddingHorizontal="@dimen/activity_margin"
-            android:paddingVertical="@dimen/medium_margin">
+            android:paddingVertical="@dimen/small_margin">
 
             <ImageView
                 android:id="@+id/bottom_bar_recents_icon"
@@ -81,7 +83,7 @@
         <LinearLayout
             android:id="@+id/bottom_bar_contacts"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:background="@drawable/bottom_bar_item_background"
             android:clickable="true"
             android:focusable="true"
@@ -89,7 +91,7 @@
             android:minWidth="@dimen/bottom_bar_item_min_width"
             android:orientation="vertical"
             android:paddingHorizontal="@dimen/activity_margin"
-            android:paddingVertical="@dimen/medium_margin">
+            android:paddingVertical="@dimen/small_margin">
 
             <ImageView
                 android:id="@+id/bottom_bar_contacts_icon"
