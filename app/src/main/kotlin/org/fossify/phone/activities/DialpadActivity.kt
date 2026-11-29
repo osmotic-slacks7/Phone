@@ -14,8 +14,11 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.ViewGroup
+import android.widget.TextView
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.net.toUri
+import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.delay
@@ -139,6 +142,7 @@ class DialpadActivity : SimpleActivity() {
                 it.background =
                     ResourcesCompat.getDrawable(resources, R.drawable.pill_background, theme)
                 it.background?.alpha = LOWER_ALPHA_INT
+                enlargeDialpadKey(it)
             }
         }
 
@@ -348,8 +352,34 @@ class DialpadActivity : SimpleActivity() {
             binding.dialpadList.adapter = this
         }
 
-        binding.dialpadPlaceholder.beVisibleIf(filtered.isEmpty())
-        binding.dialpadList.beVisibleIf(filtered.isNotEmpty())
+        // Like the Samsung keypad, show matching contacts only once something is typed,
+        // so the empty dialpad gets the whole screen.
+        val isTyping = text.isNotEmpty()
+        binding.dialpadPlaceholder.beVisibleIf(isTyping && filtered.isEmpty())
+        binding.dialpadList.beVisibleIf(isTyping && filtered.isNotEmpty())
+        binding.letterFastscroller.beVisibleIf(isTyping)
+        binding.letterFastscrollerThumb.beVisibleIf(isTyping)
+        binding.dialpadDivider.beVisibleIf(isTyping)
+    }
+
+    /**
+     * Makes a key of the full-screen dialpad taller with bigger digits. The shared dialpad layout
+     * keeps its compact size, because the in-call screen uses it too.
+     */
+    private fun enlargeDialpadKey(key: ViewGroup) {
+        val extraPadding = resources.getDimensionPixelSize(R.dimen.dialpad_key_extra_padding)
+        key.setPadding(
+            key.paddingLeft,
+            key.paddingTop + extraPadding,
+            key.paddingRight,
+            key.paddingBottom + extraPadding
+        )
+
+        val numberSize = resources.getDimension(R.dimen.dialpad_text_size)
+        key.children.filterIsInstance<TextView>().forEach {
+            val scale = if (it.textSize >= numberSize) DIALPAD_NUMBER_SCALE else DIALPAD_LETTER_SCALE
+            it.setTextSize(TypedValue.COMPLEX_UNIT_PX, it.textSize * scale)
+        }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, resultData: Intent?) {
@@ -480,3 +510,6 @@ class DialpadActivity : SimpleActivity() {
         }
     }
 }
+
+private const val DIALPAD_NUMBER_SCALE = 1.3f
+private const val DIALPAD_LETTER_SCALE = 1.15f
