@@ -10,6 +10,7 @@ import com.google.gson.reflect.TypeToken
 import org.fossify.commons.helpers.BaseConfig
 import org.fossify.phone.extensions.getPhoneAccountHandleModel
 import org.fossify.phone.extensions.putPhoneAccountHandle
+import org.fossify.phone.models.ShortCode
 import org.fossify.phone.models.SpeedDial
 import androidx.core.content.edit
 import java.util.Locale
@@ -135,4 +136,21 @@ class Config(context: Context) : BaseConfig(context) {
     var alwaysShowFullscreen: Boolean
         get() = prefs.getBoolean(ALWAYS_SHOW_FULLSCREEN, false)
         set(alwaysShowFullscreen) = prefs.edit().putBoolean(ALWAYS_SHOW_FULLSCREEN, alwaysShowFullscreen).apply()
+
+    var shortCodes: String
+        get() = prefs.getString(SHORT_CODES, "")!!
+        set(shortCodes) = prefs.edit().putString(SHORT_CODES, shortCodes).apply()
+
+    fun getShortCodes(): ArrayList<ShortCode> {
+        val type = object : TypeToken<List<ShortCode>>() {}.type
+        return try {
+            Gson().fromJson<ArrayList<ShortCode>>(shortCodes, type) ?: ArrayList()
+        } catch (e: Exception) {
+            ArrayList()
+        }
+    }
+
+    fun saveShortCodes(codes: List<ShortCode>) {
+        shortCodes = Gson().toJson(codes.sortedBy { it.code })
+    }
 }

@@ -96,6 +96,7 @@ class SettingsActivity : SimpleActivity() {
         setupLanguage()
         setupManageBlockedNumbers()
         setupManageSpeedDial()
+        setupManageShortCodes()
         setupChangeDateTimeFormat()
         setupFontSize()
         setupManageShownTabs()
@@ -194,6 +195,14 @@ class SettingsActivity : SimpleActivity() {
     private fun setupManageSpeedDial() {
         binding.settingsManageSpeedDialHolder.setOnClickListener {
             Intent(this, ManageSpeedDialActivity::class.java).apply {
+                startActivity(this)
+            }
+        }
+    }
+
+    private fun setupManageShortCodes() {
+        binding.settingsManageShortCodesHolder.setOnClickListener {
+            Intent(this, ManageShortCodesActivity::class.java).apply {
                 startActivity(this)
             }
         }

@@ -73,6 +73,7 @@ import org.fossify.phone.helpers.EXTRA_OPEN_TAB
 import org.fossify.phone.helpers.KeypadBottomBarItem
 import org.fossify.phone.helpers.RecentsHelper
 import org.fossify.phone.helpers.ToneGeneratorHelper
+import org.fossify.phone.helpers.findShortCode
 import org.fossify.phone.helpers.setupKeypadBottomBar
 import org.fossify.phone.helpers.skipScreenAnimation
 import org.fossify.phone.models.SpeedDial
@@ -422,8 +423,15 @@ class DialpadActivity : SimpleActivity() {
         // Like the Samsung keypad, show matching contacts only once something is typed,
         // so the empty dialpad gets the whole screen.
         val isTyping = text.isNotEmpty()
-        binding.dialpadPlaceholder.beVisibleIf(isTyping && filtered.isEmpty())
-        binding.dialpadList.beVisibleIf(isTyping && filtered.isNotEmpty())
+        val shortCode = findShortCode(text)
+        if (shortCode != null) {
+            val target = shortCode.name.ifBlank { shortCode.number }
+            binding.dialpadPlaceholder.text = getString(R.string.short_code_calling, shortCode.code, target)
+        } else {
+            binding.dialpadPlaceholder.setText(R.string.no_contacts_found)
+        }
+        binding.dialpadPlaceholder.beVisibleIf(isTyping && (filtered.isEmpty() || shortCode != null))
+        binding.dialpadList.beVisibleIf(isTyping && filtered.isNotEmpty() && shortCode == null)
         binding.letterFastscroller.beVisibleIf(isTyping)
         binding.letterFastscrollerThumb.beVisibleIf(isTyping)
         binding.dialpadDivider.beVisibleIf(isTyping)
@@ -458,7 +466,12 @@ class DialpadActivity : SimpleActivity() {
 
     private fun initCall(number: String = binding.dialpadInput.value, name: String? = null) {
         if (number.isNotEmpty()) {
-            startCallWithConfirmationCheck(number, name ?: number)
+            val shortCode = findShortCode(number)
+            if (shortCode != null) {
+                startCallWithConfirmationCheck(shortCode.number, shortCode.name.ifBlank { shortCode.number })
+            } else {
+                startCallWithConfirmationCheck(number, name ?: number)
+            }
             clearInputWithDelay()
         } else {
             RecentsHelper(this).getRecentCalls(queryLimit = 1) {
@@ -473,11 +486,13 @@ class DialpadActivity : SimpleActivity() {
     }
 
     private fun initCallWithSimSelector(): Boolean {
-        val number = binding.dialpadInput.value
+        val typed = binding.dialpadInput.value
+        val shortCode = findShortCode(typed)
+        val number = shortCode?.number ?: typed
         return if (areMultipleSIMsAvailable() && number.isNotEmpty()) {
             startCallWithConfirmationCheck(
                 recipient = number,
-                name = number,
+                name = shortCode?.name?.ifBlank { null } ?: number,
                 forceSimSelector = true
             )
             true
