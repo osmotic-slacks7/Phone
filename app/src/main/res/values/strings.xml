@@ -175,4 +175,10 @@
         <item quantity="one">%d group</item>
         <item quantity="other">%d groups</item>
     </plurals>
+    <string name="merge_duplicate_contacts">Merge duplicate contacts</string>
+    <string name="show_private_contacts">Show private contacts to Fossify Phone, Messages, and Calendar</string>
+    <string name="show_only_contacts_with_numbers">Show only contacts with phone numbers</string>
+    <string name="show_contact_thumbnails">Show contact thumbnails</string>
+    <string name="show_phone_numbers">Show phone numbers</string>
+    <string name="contacts_section">Contacts</string>
 </resources>
