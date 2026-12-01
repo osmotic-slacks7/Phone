@@ -1,9 +1,11 @@
 package org.fossify.phone.activities
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.Menu
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -30,10 +32,18 @@ import org.fossify.commons.helpers.TAB_CONTACTS
 import org.fossify.commons.helpers.TAB_FAVORITES
 import org.fossify.commons.helpers.TAB_LAST_USED
 import org.fossify.commons.helpers.isNougatPlus
+import org.fossify.commons.helpers.ContactsHelper
 import org.fossify.commons.helpers.isQPlus
+import org.fossify.commons.helpers.isRPlus
 import org.fossify.commons.helpers.isTiramisuPlus
 import org.fossify.commons.models.RadioItem
 import org.fossify.phone.R
+import org.fossify.phone.contacts.ExportContactsDialog
+import org.fossify.phone.contacts.ManageAutoBackupsDialog
+import org.fossify.phone.contacts.VcfExporter
+import org.fossify.phone.contacts.cancelScheduledAutomaticBackup
+import org.fossify.phone.contacts.scheduleNextAutomaticBackup
+import org.fossify.phone.contacts.tryImportContactsFromFile
 import org.fossify.phone.databinding.ActivitySettingsBinding
 import org.fossify.phone.dialogs.ExportCallHistoryDialog
 import org.fossify.phone.dialogs.ManageVisibleTabsDialog
@@ -42,12 +52,14 @@ import org.fossify.phone.extensions.config
 import org.fossify.phone.extensions.launchAccountsConfiguration
 import org.fossify.phone.helpers.RecentsHelper
 import org.fossify.phone.models.RecentCall
+import java.io.OutputStream
 import java.util.Locale
 import kotlin.system.exitProcess
 
 class SettingsActivity : SimpleActivity() {
     companion object {
         private const val CALL_HISTORY_FILE_TYPE = "application/json"
+        private const val VCARD_MIME_TYPE = "text/x-vcard"
         private val IMPORT_CALL_HISTORY_FILE_TYPES = buildList {
             add("application/json")
             if (!isQPlus()) {
@@ -71,6 +83,24 @@ class SettingsActivity : SimpleActivity() {
             toast(R.string.exporting)
             RecentsHelper(this).getRecentCalls(queryLimit = Int.MAX_VALUE) { recents ->
                 exportCallHistory(recents, uri)
+            }
+        }
+    }
+
+    private var ignoredExportContactSources = HashSet<String>()
+
+    private val importContactsLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) {
+            tryImportContactsFromFile(uri) {}
+        }
+    }
+
+    private val exportContactsLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument(VCARD_MIME_TYPE)) { uri ->
+        if (uri != null) {
+            try {
+                exportContactsTo(ignoredExportContactSources, contentResolver.openOutputStream(uri))
+            } catch (e: Exception) {
+                showErrorToast(e)
             }
         }
     }
@@ -116,6 +146,10 @@ class SettingsActivity : SimpleActivity() {
         setupAlwaysShowFullscreen()
         setupCallsExport()
         setupCallsImport()
+        setupContactsExport()
+        setupContactsImport()
+        setupEnableAutomaticBackups()
+        setupManageAutomaticBackups()
         updateTextColors(binding.settingsHolder)
 
         binding.apply {
@@ -446,6 +480,88 @@ class SettingsActivity : SimpleActivity() {
         binding.settingsImportCallsHolder.setOnClickListener {
             getContent.launch(IMPORT_CALL_HISTORY_FILE_TYPES.toTypedArray())
         }
+    }
+
+    private fun setupContactsExport() {
+        binding.settingsExportContactsHolder.setOnClickListener {
+            ExportContactsDialog(this, config.lastExportPath, true) { file, ignoredContactSources ->
+                ignoredExportContactSources = ignoredContactSources
+                try {
+                    exportContactsLauncher.launch(file.name)
+                } catch (e: ActivityNotFoundException) {
+                    toast(org.fossify.commons.R.string.no_app_found, Toast.LENGTH_LONG)
+                } catch (e: Exception) {
+                    showErrorToast(e)
+                }
+            }
+        }
+    }
+
+    private fun setupContactsImport() {
+        binding.settingsImportContactsHolder.setOnClickListener {
+            try {
+                importContactsLauncher.launch(VCARD_MIME_TYPE)
+            } catch (e: ActivityNotFoundException) {
+                toast(org.fossify.commons.R.string.system_service_disabled, Toast.LENGTH_LONG)
+            } catch (e: Exception) {
+                showErrorToast(e)
+            }
+        }
+    }
+
+    private fun exportContactsTo(ignoredContactSources: HashSet<String>, outputStream: OutputStream?) {
+        ContactsHelper(this).getContacts(true, false, ignoredContactSources) { contacts ->
+            if (contacts.isEmpty()) {
+                toast(org.fossify.commons.R.string.no_entries_for_exporting)
+            } else {
+                VcfExporter().exportContacts(
+                    context = this,
+                    outputStream = outputStream,
+                    contacts = contacts,
+                    showExportingToast = true
+                ) { result ->
+                    toast(
+                        when (result) {
+                            VcfExporter.ExportResult.EXPORT_OK -> org.fossify.commons.R.string.exporting_successful
+                            VcfExporter.ExportResult.EXPORT_PARTIAL -> org.fossify.commons.R.string.exporting_some_entries_failed
+                            else -> org.fossify.commons.R.string.exporting_failed
+                        }
+                    )
+                }
+            }
+        }
+    }
+
+    private fun setupEnableAutomaticBackups() {
+        binding.settingsEnableAutomaticBackupsHolder.beVisibleIf(isRPlus())
+        binding.settingsEnableAutomaticBackups.isChecked = config.autoBackup
+        binding.settingsEnableAutomaticBackupsHolder.setOnClickListener {
+            val wasBackupDisabled = !config.autoBackup
+            if (wasBackupDisabled) {
+                ManageAutoBackupsDialog(this) {
+                    enableOrDisableAutomaticBackups(true)
+                    scheduleNextAutomaticBackup()
+                }
+            } else {
+                cancelScheduledAutomaticBackup()
+                enableOrDisableAutomaticBackups(false)
+            }
+        }
+    }
+
+    private fun setupManageAutomaticBackups() {
+        binding.settingsManageAutomaticBackupsHolder.beVisibleIf(isRPlus() && config.autoBackup)
+        binding.settingsManageAutomaticBackupsHolder.setOnClickListener {
+            ManageAutoBackupsDialog(this) {
+                scheduleNextAutomaticBackup()
+            }
+        }
+    }
+
+    private fun enableOrDisableAutomaticBackups(enable: Boolean) {
+        config.autoBackup = enable
+        binding.settingsEnableAutomaticBackups.isChecked = enable
+        binding.settingsManageAutomaticBackupsHolder.beVisibleIf(enable)
     }
 
     private fun importCallHistory(uri: Uri) {

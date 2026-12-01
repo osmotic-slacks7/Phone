@@ -181,4 +181,10 @@
     <string name="show_contact_thumbnails">Show contact thumbnails</string>
     <string name="show_phone_numbers">Show phone numbers</string>
     <string name="contacts_section">Contacts</string>
+    <string name="contacts">Contacts</string>
+    <string name="import_contacts">Import contacts</string>
+    <string name="export_contacts">Export contacts</string>
+    <string name="target_contact_source">Target contact source</string>
+    <string name="include_contact_sources">Include contact sources</string>
+    <string name="filename_without_vcf">Filename (without .vcf)</string>
 </resources>
