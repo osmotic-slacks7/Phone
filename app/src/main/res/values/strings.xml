@@ -98,4 +98,18 @@
     <string name="keypad_tab">Keypad</string>
     <string name="recents_tab">Recents</string>
     <string name="voicemail">Voicemail</string>
+    <string name="short_codes">Short codes</string>
+    <string name="short_codes_label">Type a short code (up to 4 digits) on the keypad and press call to ring the number it is linked to. Emergency numbers like 000, 112 and 106 can\'t be used.</string>
+    <string name="add_short_code">Add short code</string>
+    <string name="edit_short_code">Edit short code</string>
+    <string name="no_short_codes">No short codes yet</string>
+    <string name="short_code_code_hint">Short code (1 to 4 digits)</string>
+    <string name="short_code_number_hint">Phone number to call</string>
+    <string name="short_code_name_hint">Name (optional)</string>
+    <string name="short_code_invalid">The short code must be 1 to 4 digits</string>
+    <string name="short_code_emergency">Emergency numbers can\'t be used as short codes</string>
+    <string name="short_code_duplicate">That short code is already used</string>
+    <string name="short_code_number_missing">Enter the phone number to call</string>
+    <string name="short_code_number_same">The phone number must be different from the short code</string>
+    <string name="short_code_calling">Short code %1$s calls %2$s</string>
 </resources>
