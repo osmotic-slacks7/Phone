@@ -26,4 +26,11 @@
     <dimen name="bottom_bar_item_min_width">96dp</dimen>
     <dimen name="bottom_bar_icon_size">24dp</dimen>
     <dimen name="dialpad_voicemail_icon_size">20dp</dimen>
+    <dimen name="contact_card_corner_radius">24dp</dimen>
+    <dimen name="contact_card_photo_size">112dp</dimen>
+    <dimen name="contact_card_name_size">26sp</dimen>
+    <dimen name="contact_card_section_gap">12dp</dimen>
+    <dimen name="contact_card_row_height">64dp</dimen>
+    <dimen name="contact_card_icon_size">24dp</dimen>
+    <dimen name="contact_card_action_size">48dp</dimen>
 </resources>

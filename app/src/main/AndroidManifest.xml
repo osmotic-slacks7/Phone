@@ -93,6 +93,11 @@
             android:parentActivityName=".activities.SettingsActivity" />
 
         <activity
+            android:name=".activities.ContactCardActivity"
+            android:configChanges="orientation"
+            android:exported="false" />
+
+        <activity
             android:name=".activities.ManageShortCodesActivity"
             android:configChanges="orientation"
             android:exported="false"

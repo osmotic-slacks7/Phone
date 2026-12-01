@@ -8,6 +8,7 @@ import org.fossify.commons.extensions.isPackageInstalled
 import org.fossify.commons.extensions.launchActivityIntent
 import org.fossify.commons.extensions.launchViewContactIntent
 import org.fossify.commons.helpers.CONTACT_ID
+import org.fossify.phone.activities.ContactCardActivity
 import org.fossify.commons.helpers.FIRST_CONTACT_ID
 import org.fossify.commons.helpers.IS_PRIVATE
 import org.fossify.commons.helpers.ON_CLICK_CALL_CONTACT
@@ -32,8 +33,16 @@ fun SimpleActivity.launchCreateNewContactIntent() {
     }
 }
 
-// handle private contacts differently, only Simple Contacts Pro can open them
+/** Opens the Phone app's own contact card (numbers, short code, emails). */
 fun Activity.startContactDetailsIntent(contact: Contact) {
+    Intent(this, ContactCardActivity::class.java).apply {
+        putExtra(CONTACT_ID, contact.rawId)
+        startActivity(this)
+    }
+}
+
+// handle private contacts differently, only Simple Contacts Pro can open them
+fun Activity.openContactInContactsApp(contact: Contact) {
     val simpleContacts = "org.fossify.contacts"
     val simpleContactsDebug = "org.fossify.contacts.debug"
     val isPrivateContact = contact.rawId > FIRST_CONTACT_ID

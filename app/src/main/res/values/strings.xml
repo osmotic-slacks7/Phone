@@ -113,5 +113,8 @@
     <string name="short_code_number_same">The phone number must be different from the short code</string>
     <string name="short_code_pick_contact">Choose from contacts</string>
     <string name="set_short_code">Short code</string>
+    <string name="short_code_tap_to_change">Tap to change or delete</string>
+    <string name="short_code_value">Short code %s</string>
+    <string name="short_code_calls_number">Calls %s</string>
     <string name="short_code_calling">Short code %1$s calls %2$s</string>
 </resources>
