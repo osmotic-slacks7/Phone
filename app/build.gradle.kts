@@ -152,5 +152,6 @@ dependencies {
     implementation(libs.eventbus)
     implementation(libs.libphonenumber)
     implementation(libs.geocoder)
+    implementation(libs.ezvcard)
     detektPlugins(libs.compose.detekt)
 }

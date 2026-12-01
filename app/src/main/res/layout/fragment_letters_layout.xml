@@ -7,10 +7,18 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
+        <include
+            android:id="@+id/fragment_profile_header"
+            layout="@layout/item_my_profile"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
+
         <org.fossify.commons.views.MyTextView
             android:id="@+id/fragment_placeholder"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_below="@+id/fragment_profile_header"
             android:layout_centerHorizontal="true"
             android:alpha="0.8"
             android:gravity="center"
@@ -39,6 +47,7 @@
             android:id="@+id/fragment_list"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:layout_below="@+id/fragment_profile_header"
             android:clipToPadding="false"
             android:layoutAnimation="@anim/layout_animation"
             android:paddingBottom="@dimen/recyclerview_fab_padding"
