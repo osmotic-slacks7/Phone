@@ -8,9 +8,9 @@ import org.fossify.commons.extensions.isPackageInstalled
 import org.fossify.commons.extensions.launchActivityIntent
 import org.fossify.commons.extensions.launchViewContactIntent
 import org.fossify.commons.helpers.CONTACT_ID
-import org.fossify.phone.activities.ContactCardActivity
-import org.fossify.phone.activities.ContactEditActivity
-import org.fossify.phone.helpers.EXTRA_NEW_CONTACT_NUMBER
+import org.fossify.commons.helpers.KEY_PHONE
+import org.fossify.phone.contacts.EditContactActivity
+import org.fossify.phone.contacts.viewContact
 import org.fossify.commons.helpers.FIRST_CONTACT_ID
 import org.fossify.commons.helpers.IS_PRIVATE
 import org.fossify.commons.helpers.ON_CLICK_CALL_CONTACT
@@ -27,20 +27,20 @@ fun SimpleActivity.handleGenericContactClick(contact: Contact) {
     }
 }
 
-/** Opens the Phone app's own editor for a new contact, optionally with a number filled in. */
+/** Opens the Phone app's own new-contact screen (ported from Fossify Contacts), optionally with a number. */
 fun SimpleActivity.launchCreateNewContactIntent(number: String = "") {
-    Intent(this, ContactEditActivity::class.java).apply {
-        putExtra(EXTRA_NEW_CONTACT_NUMBER, number)
+    Intent(this, EditContactActivity::class.java).apply {
+        action = Intent.ACTION_INSERT
+        if (number.isNotEmpty()) {
+            putExtra(KEY_PHONE, number)
+        }
         startActivity(this)
     }
 }
 
-/** Opens the Phone app's own contact card (numbers, short code, emails). */
+/** Opens the Phone app's own contact screen (ported from Fossify Contacts), with the short code. */
 fun Activity.startContactDetailsIntent(contact: Contact) {
-    Intent(this, ContactCardActivity::class.java).apply {
-        putExtra(CONTACT_ID, contact.rawId)
-        startActivity(this)
-    }
+    viewContact(contact)
 }
 
 // handle private contacts differently, only Simple Contacts Pro can open them

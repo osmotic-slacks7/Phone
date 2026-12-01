@@ -21,6 +21,7 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.READ_SYNC_SETTINGS" />
+    <uses-permission android:name="android.permission.GET_ACCOUNTS" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 
     <uses-permission
@@ -93,15 +94,18 @@
             android:parentActivityName=".activities.SettingsActivity" />
 
         <activity
-            android:name=".activities.ContactEditActivity"
+            android:name=".contacts.ViewContactActivity"
             android:configChanges="orientation"
             android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
+            android:label="@string/details"
+            android:theme="@style/TranslucentTheme" />
 
         <activity
-            android:name=".activities.ContactCardActivity"
+            android:name=".contacts.EditContactActivity"
             android:configChanges="orientation"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/TranslucentTheme"
+            android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".activities.ManageShortCodesActivity"
@@ -478,5 +482,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.provider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/provider_paths" />
+        </provider>
     </application>
 </manifest>
