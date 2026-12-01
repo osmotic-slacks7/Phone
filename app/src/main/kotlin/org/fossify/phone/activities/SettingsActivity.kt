@@ -95,6 +95,7 @@ class SettingsActivity : SimpleActivity() {
         setupUseEnglish()
         setupLanguage()
         setupManageBlockedNumbers()
+        setupContactsSettings()
         setupManageSpeedDial()
         setupManageShortCodes()
         setupChangeDateTimeFormat()
@@ -123,6 +124,7 @@ class SettingsActivity : SimpleActivity() {
                 settingsGeneralSettingsLabel,
                 settingsStartupLabel,
                 settingsCallsLabel,
+                settingsContactsSectionLabel,
                 settingsDialpadSectionLabel,
                 settingsMigrationSectionLabel
             ).forEach {
@@ -188,6 +190,45 @@ class SettingsActivity : SimpleActivity() {
                 Intent(this@SettingsActivity, ManageBlockedNumbersActivity::class.java).apply {
                     startActivity(this)
                 }
+            }
+        }
+    }
+
+    /** Fossify Contacts' own settings, for the contact screens now built into the Phone app. */
+    private fun setupContactsSettings() {
+        binding.apply {
+            settingsManageContactFieldsHolder.setOnClickListener {
+                org.fossify.phone.contacts.ManageVisibleFieldsDialog(this@SettingsActivity) {}
+            }
+
+            settingsMergeDuplicateContacts.isChecked = config.mergeDuplicateContacts
+            settingsMergeDuplicateContactsHolder.setOnClickListener {
+                settingsMergeDuplicateContacts.toggle()
+                config.mergeDuplicateContacts = settingsMergeDuplicateContacts.isChecked
+            }
+
+            settingsShowPrivateContacts.isChecked = config.showPrivateContacts
+            settingsShowPrivateContactsHolder.setOnClickListener {
+                settingsShowPrivateContacts.toggle()
+                config.showPrivateContacts = settingsShowPrivateContacts.isChecked
+            }
+
+            settingsShowOnlyContactsWithNumbers.isChecked = config.showOnlyContactsWithNumbers
+            settingsShowOnlyContactsWithNumbersHolder.setOnClickListener {
+                settingsShowOnlyContactsWithNumbers.toggle()
+                config.showOnlyContactsWithNumbers = settingsShowOnlyContactsWithNumbers.isChecked
+            }
+
+            settingsShowContactThumbnails.isChecked = config.showContactThumbnails
+            settingsShowContactThumbnailsHolder.setOnClickListener {
+                settingsShowContactThumbnails.toggle()
+                config.showContactThumbnails = settingsShowContactThumbnails.isChecked
+            }
+
+            settingsShowPhoneNumbers.isChecked = config.showPhoneNumbers
+            settingsShowPhoneNumbersHolder.setOnClickListener {
+                settingsShowPhoneNumbers.toggle()
+                config.showPhoneNumbers = settingsShowPhoneNumbers.isChecked
             }
         }
     }
