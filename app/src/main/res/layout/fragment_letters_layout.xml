@@ -7,18 +7,46 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
-        <include
-            android:id="@+id/fragment_profile_header"
-            layout="@layout/item_my_profile"
+
+        <androidx.coordinatorlayout.widget.CoordinatorLayout
+            android:id="@+id/fragment_coordinator"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:visibility="gone" />
+            android:layout_height="match_parent">
+
+            <com.google.android.material.appbar.AppBarLayout
+                android:id="@+id/fragment_appbar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@android:color/transparent"
+                android:stateListAnimator="@null"
+                app:elevation="0dp">
+
+                <FrameLayout
+                    android:id="@+id/fragment_header"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"
+                    app:layout_scrollFlags="scroll" />
+
+            </com.google.android.material.appbar.AppBarLayout>
+
+            <org.fossify.commons.views.MyRecyclerView
+                android:id="@+id/fragment_list"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:layoutAnimation="@anim/layout_animation"
+                android:paddingBottom="@dimen/recyclerview_fab_padding"
+                android:scrollbars="none"
+                app:layout_behavior="@string/appbar_scrolling_view_behavior"
+                app:layoutManager="org.fossify.commons.views.MyLinearLayoutManager" />
+
+        </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
         <org.fossify.commons.views.MyTextView
             android:id="@+id/fragment_placeholder"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_below="@+id/fragment_profile_header"
             android:layout_centerHorizontal="true"
             android:alpha="0.8"
             android:gravity="center"
@@ -43,16 +71,6 @@
             android:textSize="@dimen/bigger_text_size"
             android:visibility="gone" />
 
-        <org.fossify.commons.views.MyRecyclerView
-            android:id="@+id/fragment_list"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_below="@+id/fragment_profile_header"
-            android:clipToPadding="false"
-            android:layoutAnimation="@anim/layout_animation"
-            android:paddingBottom="@dimen/recyclerview_fab_padding"
-            android:scrollbars="none"
-            app:layoutManager="org.fossify.commons.views.MyLinearLayoutManager" />
 
         <com.reddit.indicatorfastscroll.FastScrollerView
             android:id="@+id/letter_fastscroller"
