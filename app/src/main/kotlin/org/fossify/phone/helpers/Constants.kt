@@ -7,6 +7,7 @@ import org.fossify.commons.helpers.TAB_FAVORITES
 // shared prefs
 const val SPEED_DIAL = "speed_dial"
 const val SHORT_CODES = "short_codes"
+const val EXTRA_NEW_CONTACT_NUMBER = "new_contact_number"
 const val REMEMBER_SIM_PREFIX = "remember_sim_"
 const val GROUP_SUBSEQUENT_CALLS = "group_subsequent_calls"
 const val OPEN_DIAL_PAD_AT_LAUNCH = "open_dial_pad_at_launch"

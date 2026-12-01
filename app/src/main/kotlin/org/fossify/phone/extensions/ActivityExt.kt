@@ -9,6 +9,8 @@ import org.fossify.commons.extensions.launchActivityIntent
 import org.fossify.commons.extensions.launchViewContactIntent
 import org.fossify.commons.helpers.CONTACT_ID
 import org.fossify.phone.activities.ContactCardActivity
+import org.fossify.phone.activities.ContactEditActivity
+import org.fossify.phone.helpers.EXTRA_NEW_CONTACT_NUMBER
 import org.fossify.commons.helpers.FIRST_CONTACT_ID
 import org.fossify.commons.helpers.IS_PRIVATE
 import org.fossify.commons.helpers.ON_CLICK_CALL_CONTACT
@@ -25,11 +27,11 @@ fun SimpleActivity.handleGenericContactClick(contact: Contact) {
     }
 }
 
-fun SimpleActivity.launchCreateNewContactIntent() {
-    Intent().apply {
-        action = Intent.ACTION_INSERT
-        data = ContactsContract.Contacts.CONTENT_URI
-        launchActivityIntent(this)
+/** Opens the Phone app's own editor for a new contact, optionally with a number filled in. */
+fun SimpleActivity.launchCreateNewContactIntent(number: String = "") {
+    Intent(this, ContactEditActivity::class.java).apply {
+        putExtra(EXTRA_NEW_CONTACT_NUMBER, number)
+        startActivity(this)
     }
 }
 

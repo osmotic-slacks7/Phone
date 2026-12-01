@@ -123,6 +123,7 @@
     <string name="email_hint">Email</string>
     <string name="address_hint">Address</string>
     <string name="contact_needs_name_or_number">Add a name or a phone number</string>
+    <string name="save_to">Save to</string>
     <string name="contact_saved">Contact saved</string>
     <string name="open_in_contacts_app">Open in contacts app</string>
     <string name="short_code_calling">Short code %1$s calls %2$s</string>
