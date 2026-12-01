@@ -1,6 +1,11 @@
 package org.fossify.phone.fragments
 
 import android.content.Context
+import android.content.Intent
+import android.graphics.drawable.GradientDrawable
+import android.view.LayoutInflater
+import androidx.core.graphics.ColorUtils
+import androidx.recyclerview.widget.GridLayoutManager
 import android.util.AttributeSet
 import org.fossify.commons.adapters.MyRecyclerViewAdapter
 import org.fossify.commons.extensions.areSystemAnimationsEnabled
@@ -26,6 +31,10 @@ import org.fossify.phone.R
 import org.fossify.phone.activities.MainActivity
 import org.fossify.phone.activities.SimpleActivity
 import org.fossify.phone.adapters.ContactsAdapter
+import org.fossify.phone.adapters.FavouriteTilesAdapter
+import org.fossify.phone.contacts.GroupsActivity
+import org.fossify.phone.databinding.ContactsHeaderBinding
+import org.fossify.phone.helpers.ContactLook
 import org.fossify.phone.contacts.MyProfile
 import org.fossify.phone.contacts.MyProfileDialog
 import org.fossify.phone.contacts.getMyProfile
@@ -40,6 +49,7 @@ import org.fossify.phone.interfaces.RefreshItemsListener
 class ContactsFragment(context: Context, attributeSet: AttributeSet) : MyViewPagerFragment<MyViewPagerFragment.LettersInnerBinding>(context, attributeSet),
     RefreshItemsListener {
     private lateinit var binding: FragmentLettersLayoutBinding
+    private lateinit var header: ContactsHeaderBinding
     private var allContacts = ArrayList<Contact>()
     private var myProfile: MyProfile? = null
     private var isSearching = false
@@ -48,6 +58,7 @@ class ContactsFragment(context: Context, attributeSet: AttributeSet) : MyViewPag
         super.onFinishInflate()
         binding = FragmentLettersLayoutBinding.bind(FragmentContactsBinding.bind(this).contactsFragment)
         innerBinding = LettersInnerBinding(binding)
+        header = ContactsHeaderBinding.inflate(LayoutInflater.from(context), binding.fragmentHeader, true)
     }
 
     override fun setupFragment() {
@@ -109,8 +120,8 @@ class ContactsFragment(context: Context, attributeSet: AttributeSet) : MyViewPag
 
             activity?.runOnUiThread {
                 myProfile = profile
-                setupProfileHeader()
                 gotContacts(contacts)
+                setupHeader()
                 callback?.invoke()
             }
         }
@@ -142,7 +153,8 @@ class ContactsFragment(context: Context, attributeSet: AttributeSet) : MyViewPag
                     },
                     profileIconClick = {
                         activity?.startContactDetailsIntent(it as Contact)
-                    }
+                    },
+                    sectioned = !isSearching
                 ).apply {
                     binding.fragmentList.adapter = this
                 }
@@ -156,31 +168,79 @@ class ContactsFragment(context: Context, attributeSet: AttributeSet) : MyViewPag
         }
     }
 
-    private fun setupProfileHeader() {
-        val header = binding.fragmentProfileHeader
+    private fun setupHeader() {
         val hasPermission = context.hasPermission(PERMISSION_READ_CONTACTS)
-        header.root.beVisibleIf(hasPermission && !isSearching)
+        binding.fragmentHeader.beVisibleIf(hasPermission && !isSearching && allContacts.isNotEmpty())
         if (!hasPermission) {
             return
         }
 
-        val profile = myProfile
+        val simpleActivity = activity ?: return
         val textColor = context.getProperTextColor()
-        header.myProfileName.setTextColor(textColor)
-        header.myProfileSubtitle.setTextColor(textColor)
-        if (profile == null || profile.name.isEmpty()) {
-            header.myProfileName.text = context.getString(R.string.set_up_my_profile)
-            header.myProfileSubtitle.text = context.getString(R.string.my_profile_hint)
-        } else {
-            header.myProfileName.text = profile.name
-            header.myProfileSubtitle.text = profile.phone.ifEmpty { context.getString(R.string.my_profile) }
-        }
+        val cardColor = ContactLook.cardColor(context)
+        val radius = resources.getDimension(R.dimen.oneui_card_radius)
+        val profileAvatarSize = resources.getDimensionPixelSize(R.dimen.oneui_profile_avatar)
 
-        SimpleContactsHelper(context).loadContactImage(profile?.photoUri ?: "", header.myProfileImage, profile?.name ?: "")
-        header.root.setOnClickListener {
-            val simpleActivity = activity as? SimpleActivity ?: return@setOnClickListener
-            MyProfileDialog(simpleActivity, myProfile) {
-                refreshItems(false)
+        header.apply {
+            favouritesLabel.setTextColor(textColor)
+            favouritesLabelIcon.setColorFilter(textColor)
+            myProfileLabel.setTextColor(textColor)
+            myProfileName.setTextColor(textColor)
+            myProfileSubtitle.setTextColor(textColor)
+            groupsLabel.setTextColor(textColor)
+
+            // Favourites
+            val favourites = allContacts.filter { it.starred == 1 }.distinctBy { it.contactId }
+            favouritesLabelHolder.beVisibleIf(favourites.isNotEmpty())
+            favouritesGrid.beVisibleIf(favourites.isNotEmpty())
+            if (favouritesGrid.layoutManager == null) {
+                favouritesGrid.layoutManager = GridLayoutManager(context, 3)
+            }
+            val tilesAdapter = favouritesGrid.adapter as? FavouriteTilesAdapter
+            if (tilesAdapter == null) {
+                favouritesGrid.adapter = FavouriteTilesAdapter(
+                    activity = simpleActivity,
+                    contacts = favourites,
+                    onClick = { simpleActivity.handleGenericContactClick(it) },
+                    onLongClick = { simpleActivity.startContactDetailsIntent(it) }
+                )
+            } else {
+                tilesAdapter.update(favourites)
+            }
+
+            // My profile
+            val profile = myProfile
+            myProfileCard.background = ContactLook.cardBackground(cardColor, radius)
+            if (profile == null || profile.name.isEmpty()) {
+                myProfileName.text = context.getString(R.string.set_up_my_profile)
+                myProfileSubtitle.text = context.getString(R.string.my_profile_hint)
+                myProfileSubtitle.beVisible()
+            } else {
+                myProfileName.text = profile.name
+                myProfileSubtitle.beGone()
+            }
+            val profileName = profile?.name ?: ""
+            SimpleContactsHelper(context).loadContactImage(
+                profile?.photoUri ?: "",
+                myProfileImage,
+                profileName,
+                ContactLook.initialsAvatar(context, profileName, profileAvatarSize)
+            )
+            myProfileCard.setOnClickListener {
+                MyProfileDialog(simpleActivity, myProfile) {
+                    refreshItems(false)
+                }
+            }
+
+            // Groups
+            groupsCard.background = ContactLook.cardBackground(cardColor, radius)
+            groupsImage.background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(ColorUtils.setAlphaComponent(textColor, 50))
+            }
+            groupsImage.setColorFilter(textColor)
+            groupsCard.setOnClickListener {
+                simpleActivity.startActivity(Intent(simpleActivity, GroupsActivity::class.java))
             }
         }
     }
@@ -191,16 +251,22 @@ class ContactsFragment(context: Context, attributeSet: AttributeSet) : MyViewPag
 
     override fun onSearchClosed() {
         isSearching = false
-        setupProfileHeader()
+        (binding.fragmentList.adapter as? ContactsAdapter)?.sectioned = true
+        setupHeader()
         binding.fragmentPlaceholder.beVisibleIf(allContacts.isEmpty())
         (binding.fragmentList.adapter as? ContactsAdapter)?.updateItems(allContacts)
         setupLetterFastScroller(allContacts)
     }
 
     override fun onSearchQueryChanged(text: String) {
-        if (!isSearching) {
-            isSearching = true
-            binding.fragmentProfileHeader.root.beGone()
+        val searching = text.isNotEmpty()
+        if (searching != isSearching) {
+            isSearching = searching
+            (binding.fragmentList.adapter as? ContactsAdapter)?.sectioned = !searching
+            setupHeader()
+            if (searching) {
+                binding.fragmentAppbar.setExpanded(true, false)
+            }
         }
         val fixedText = text.trim().replace("\\s+".toRegex(), " ")
         val shouldNormalize = fixedText.normalizeString() == fixedText

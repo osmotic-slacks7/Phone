@@ -36,5 +36,17 @@
     <dimen name="contact_actions_size">48dp</dimen>
     <dimen name="contact_icons_size">40dp</dimen>
     <dimen name="top_contact_image_height">300dp</dimen>
-    <dimen name="my_profile_image_size">64dp</dimen>
+    <dimen name="oneui_card_margin">12dp</dimen>
+    <dimen name="oneui_list_end_margin">28dp</dimen>
+    <dimen name="oneui_section_label_padding">16dp</dimen>
+    <dimen name="oneui_card_radius">26dp</dimen>
+    <dimen name="oneui_card_spacing">16dp</dimen>
+    <dimen name="oneui_row_height">72dp</dimen>
+    <dimen name="oneui_big_row_height">92dp</dimen>
+    <dimen name="oneui_list_avatar">50dp</dimen>
+    <dimen name="oneui_profile_avatar">60dp</dimen>
+    <dimen name="oneui_tile_gap">6dp</dimen>
+    <dimen name="oneui_tile_height">168dp</dimen>
+    <dimen name="oneui_tile_avatar">76dp</dimen>
+    <dimen name="oneui_tile_radius">28dp</dimen>
 </resources>

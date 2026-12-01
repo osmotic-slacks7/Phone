@@ -29,11 +29,13 @@ import org.fossify.commons.models.contacts.Contact
 import org.fossify.commons.views.MyRecyclerView
 import org.fossify.phone.R
 import org.fossify.phone.activities.SimpleActivity
+import org.fossify.phone.databinding.ItemContactSectionedBinding
 import org.fossify.phone.dialogs.editContactShortCode
 import org.fossify.phone.extensions.areMultipleSIMsAvailable
 import org.fossify.phone.extensions.callContactWithSim
 import org.fossify.phone.extensions.config
 import org.fossify.phone.extensions.startContactDetailsIntent
+import org.fossify.phone.helpers.ContactLook
 import org.fossify.phone.interfaces.RefreshItemsListener
 import java.util.Collections
 
@@ -48,7 +50,8 @@ class ContactsAdapter(
     private val enableDrag: Boolean = false,
     private val allowLongClick: Boolean = true,
     itemClick: (Any) -> Unit,
-    val profileIconClick: ((Any) -> Unit)? = null
+    val profileIconClick: ((Any) -> Unit)? = null,
+    sectioned: Boolean = false
 ) : MyRecyclerViewAdapter(activity, recyclerView, itemClick),
     ItemTouchHelperContract, MyRecyclerView.MyZoomListener {
 
@@ -58,6 +61,18 @@ class ContactsAdapter(
     private var startReorderDragListener: StartReorderDragListener? = null
     var onDragEndListener: (() -> Unit)? = null
     var onSpanCountListener: (Int) -> Unit = {}
+
+    /** One UI look: letter headings with contacts grouped into rounded cards. Only used in list mode. */
+    var sectioned: Boolean = sectioned
+        set(value) {
+            if (field != value) {
+                field = value
+                notifyDataSetChanged()
+            }
+        }
+
+    private val cardRadius = activity.resources.getDimension(R.dimen.oneui_card_radius)
+    private val listAvatarSize = activity.resources.getDimensionPixelSize(R.dimen.oneui_list_avatar)
 
 
     init {
@@ -146,14 +161,18 @@ class ContactsAdapter(
     }
 
     override fun getItemViewType(position: Int): Int {
-        return viewType
+        return if (sectioned && viewType == VIEW_TYPE_LIST) VIEW_TYPE_SECTIONED else viewType
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val contact = contacts[position]
         holder.bindView(contact, true, allowLongClick) { itemView, _ ->
             val viewType = getItemViewType(position)
-            setupView(Binding.getByItemViewType(viewType).bind(itemView), contact, holder)
+            val binding = Binding.getByItemViewType(viewType).bind(itemView)
+            setupView(binding, contact, holder)
+            if (binding is ItemContactSectionedBindingAdapter) {
+                setupSection(binding, contact, position)
+            }
         }
         bindViewHolder(holder)
     }
@@ -360,7 +379,9 @@ class ContactsAdapter(
     @SuppressLint("ClickableViewAccessibility")
     private fun setupView(binding: ItemViewBinding, contact: Contact, holder: ViewHolder) {
         binding.apply {
-            root.setupViewBackground(activity)
+            if (this !is ItemContactSectionedBindingAdapter) {
+                root.setupViewBackground(activity)
+            }
             itemContactFrame.isSelected = selectedKeys.contains(contact.rawId)
 
             itemContactImage.apply {
@@ -436,6 +457,39 @@ class ContactsAdapter(
         }
     }
 
+    private fun setupSection(binding: ItemContactSectionedBindingAdapter, contact: Contact, position: Int) {
+        val letter = contact.getFirstLetter()
+        val previousLetter = contacts.getOrNull(position - 1)?.getFirstLetter()
+        val nextLetter = contacts.getOrNull(position + 1)?.getFirstLetter()
+        val isFirst = previousLetter != letter
+        val isLast = nextLetter != letter
+
+        binding.binding.itemContactSectionLetter.apply {
+            beVisibleIf(isFirst)
+            text = letter
+            setTextColor(textColor)
+        }
+
+        val isSelected = selectedKeys.contains(contact.rawId)
+        val baseColor = ContactLook.cardColor(activity)
+        val color = if (isSelected) androidx.core.graphics.ColorUtils.blendARGB(baseColor, properPrimaryColor, 0.35f) else baseColor
+        binding.itemContactFrame.background = ContactLook.cardBackground(color, cardRadius, isFirst, isLast)
+        binding.binding.itemContactDivider.apply {
+            beVisibleIf(!isLast)
+            setBackgroundColor(ContactLook.dividerColor(activity))
+        }
+
+        if (!activity.isDestroyed) {
+            val name = contact.getNameToDisplay()
+            SimpleContactsHelper(activity).loadContactImage(
+                contact.photoUri,
+                binding.itemContactImage,
+                name,
+                ContactLook.initialsAvatar(activity, name, listAvatarSize)
+            )
+        }
+    }
+
     override fun onRowMoved(fromPosition: Int, toPosition: Int) {
         activity.config.isCustomOrderSelected = true
 
@@ -485,6 +539,7 @@ class ContactsAdapter(
             fun getByItemViewType(viewType: Int): Binding {
                 return when (viewType) {
                     VIEW_TYPE_GRID -> ItemContactGrid
+                    VIEW_TYPE_SECTIONED -> ItemContactSectioned
                     else -> ItemContact
                 }
             }
@@ -501,6 +556,16 @@ class ContactsAdapter(
 
             override fun bind(view: View): ItemViewBinding {
                 return ItemContactGridBindingAdapter(ItemContactWithoutNumberGridBinding.bind(view))
+            }
+        }
+
+        data object ItemContactSectioned : Binding {
+            override fun inflate(layoutInflater: LayoutInflater, viewGroup: ViewGroup, attachToRoot: Boolean): ItemViewBinding {
+                return ItemContactSectionedBindingAdapter(ItemContactSectionedBinding.inflate(layoutInflater, viewGroup, attachToRoot))
+            }
+
+            override fun bind(view: View): ItemViewBinding {
+                return ItemContactSectionedBindingAdapter(ItemContactSectionedBinding.bind(view))
             }
         }
 
@@ -538,5 +603,18 @@ class ContactsAdapter(
         override val dragHandleIcon = binding.dragHandleIcon
 
         override fun getRoot(): View = binding.root
+    }
+
+    private class ItemContactSectionedBindingAdapter(val binding: ItemContactSectionedBinding) : ItemViewBinding {
+        override val itemContactName = binding.itemContactName
+        override val itemContactImage = binding.itemContactImage
+        override val itemContactFrame = binding.itemContactFrame
+        override val dragHandleIcon = binding.dragHandleIcon
+
+        override fun getRoot(): View = binding.root
+    }
+
+    companion object {
+        private const val VIEW_TYPE_SECTIONED = 1001
     }
 }
