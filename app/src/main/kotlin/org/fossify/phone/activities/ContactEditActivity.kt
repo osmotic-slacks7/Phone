@@ -6,6 +6,7 @@ import android.text.InputType
 import android.widget.LinearLayout
 import org.fossify.commons.dialogs.RadioGroupDialog
 import org.fossify.commons.extensions.applyColorFilter
+import org.fossify.commons.extensions.beVisibleIf
 import org.fossify.commons.extensions.getBottomNavigationBackgroundColor
 import org.fossify.commons.extensions.getProperPrimaryColor
 import org.fossify.commons.extensions.getProperTextColor
@@ -19,15 +20,19 @@ import org.fossify.commons.helpers.ContactsHelper
 import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.commons.helpers.PERMISSION_WRITE_CONTACTS
 import org.fossify.commons.helpers.PHOTO_UNCHANGED
+import org.fossify.commons.helpers.SMT_PRIVATE
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.models.PhoneNumber
 import org.fossify.commons.models.RadioItem
 import org.fossify.commons.models.contacts.Address
 import org.fossify.commons.models.contacts.Contact
+import org.fossify.commons.models.contacts.ContactSource
 import org.fossify.commons.models.contacts.Email
 import org.fossify.phone.R
 import org.fossify.phone.databinding.ActivityContactEditBinding
 import org.fossify.phone.databinding.ItemContactEditFieldBinding
+import org.fossify.phone.extensions.config
+import org.fossify.phone.helpers.EXTRA_NEW_CONTACT_NUMBER
 
 /**
  * Edits a contact's name, phone numbers, emails and addresses, writing straight to the phone's
@@ -37,6 +42,9 @@ import org.fossify.phone.databinding.ItemContactEditFieldBinding
 class ContactEditActivity : SimpleActivity() {
     private val binding by viewBinding(ActivityContactEditBinding::inflate)
     private var contact: Contact? = null
+    private var isNewContact = false
+    private var saveableSources = ArrayList<ContactSource>()
+    private var selectedSource: ContactSource? = null
 
     private enum class Kind { PHONE, EMAIL, ADDRESS }
 
@@ -84,6 +92,11 @@ class ContactEditActivity : SimpleActivity() {
 
     private fun loadContact() {
         val contactId = intent.getIntExtra(CONTACT_ID, 0)
+        if (contactId == 0) {
+            setupNewContact()
+            return
+        }
+
         ensureBackgroundThread {
             val loaded = ContactsHelper(this).getContactWithId(contactId, false)
             runOnUiThread {
@@ -103,6 +116,42 @@ class ContactEditActivity : SimpleActivity() {
                 loaded.addresses.forEach { addField(Kind.ADDRESS, it.type, it.label, it.value, it, false) }
             }
         }
+    }
+
+    /** A blank contact, saved to the account picked under "Save to" (the last one used by default). */
+    private fun setupNewContact() {
+        isNewContact = true
+        binding.contactEditToolbar.title = getString(R.string.create_new_contact)
+        contact = Contact(id = 0, contactId = 0)
+        val number = intent.getStringExtra(EXTRA_NEW_CONTACT_NUMBER).orEmpty()
+        addField(Kind.PHONE, CommonDataKinds.Phone.TYPE_MOBILE, "", number, null, number.isEmpty())
+
+        ContactsHelper(this).getSaveableContactSources { sources ->
+            val usable = sources.filter { it.type != SMT_PRIVATE }
+            runOnUiThread {
+                if (isDestroyed || isFinishing) {
+                    return@runOnUiThread
+                }
+                saveableSources = ArrayList(usable)
+                selectedSource = usable.firstOrNull { it.name == config.lastUsedContactSource } ?: usable.firstOrNull()
+                showSelectedSource()
+            }
+        }
+
+        binding.contactEditSource.setOnClickListener {
+            val items = saveableSources.mapIndexed { index, source -> RadioItem(index, source.publicName, source) }
+            RadioGroupDialog(this, ArrayList(items), checkedItemId = saveableSources.indexOf(selectedSource)) {
+                selectedSource = it as ContactSource
+                showSelectedSource()
+            }
+        }
+    }
+
+    private fun showSelectedSource() {
+        val source = selectedSource
+        binding.contactEditSourceHolder.beVisibleIf(source != null && saveableSources.size > 1)
+        binding.contactEditSource.text = "${source?.publicName.orEmpty()}  \u25BE"
+        binding.contactEditSource.setTextColor(getProperPrimaryColor())
     }
 
     private fun containerFor(kind: Kind): LinearLayout = when (kind) {
@@ -215,7 +264,17 @@ class ContactEditActivity : SimpleActivity() {
                 return@handlePermission
             }
             ensureBackgroundThread {
-                val saved = ContactsHelper(this).updateContact(current, PHOTO_UNCHANGED)
+                val helper = ContactsHelper(this)
+                val saved = if (isNewContact) {
+                    val source = selectedSource
+                    if (source != null) {
+                        current.source = source.name
+                        config.lastUsedContactSource = source.name
+                    }
+                    helper.insertContact(current)
+                } else {
+                    helper.updateContact(current, PHOTO_UNCHANGED)
+                }
                 runOnUiThread {
                     if (saved) {
                         toast(R.string.contact_saved)
