@@ -6,4 +6,8 @@
         android:icon="@drawable/ic_plus_vector"
         android:title="@string/add_number_to_contact"
         app:showAsAction="always" />
+    <item
+        android:id="@+id/manage_short_codes"
+        android:title="@string/short_codes"
+        app:showAsAction="never" />
 </menu>

@@ -303,6 +303,7 @@ class DialpadActivity : SimpleActivity() {
         binding.dialpadToolbar.setOnMenuItemClickListener { menuItem ->
             when (menuItem.itemId) {
                 R.id.add_number_to_contact -> addNumberToContact()
+                R.id.manage_short_codes -> startActivity(Intent(this, ManageShortCodesActivity::class.java))
                 else -> return@setOnMenuItemClickListener false
             }
             return@setOnMenuItemClickListener true
