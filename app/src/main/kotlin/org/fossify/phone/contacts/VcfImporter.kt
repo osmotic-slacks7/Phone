@@ -18,6 +18,7 @@ import org.fossify.commons.helpers.ContactsHelper
 import org.fossify.commons.helpers.DEFAULT_MIMETYPE
 import org.fossify.commons.models.PhoneNumber
 import org.fossify.commons.models.contacts.Address
+import org.fossify.commons.helpers.*
 import org.fossify.commons.models.contacts.Contact
 import org.fossify.commons.models.contacts.Email
 import org.fossify.commons.models.contacts.Event

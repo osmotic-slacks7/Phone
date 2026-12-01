@@ -34,3 +34,4 @@ const val ACCEPT_CALL = PATH + "ACCEPT_CALL"
 const val DECLINE_CALL = PATH + "DECLINE_CALL"
 
 const val DIALPAD_TONE_LENGTH_MS = 150L // The length of DTMF tones in milliseconds
+const val AUTO_BACKUP_CONTACT_SOURCES = "auto_backup_contact_sources"

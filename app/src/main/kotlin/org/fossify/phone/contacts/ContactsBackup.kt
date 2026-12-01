@@ -30,11 +30,6 @@ import java.io.FileOutputStream
 const val DEFAULT_FILE_NAME = "contacts.vcf"
 const val AUTOMATIC_BACKUP_REQUEST_CODE = 10001
 const val AUTO_BACKUP_INTERVAL_IN_DAYS = 1
-const val AUTO_BACKUP_CONTACT_SOURCES = "auto_backup_contact_sources"
-
-var org.fossify.phone.helpers.Config.autoBackupContactSources: Set<String>
-    get() = prefs.getStringSet(AUTO_BACKUP_CONTACT_SOURCES, setOf())!!
-    set(value) = prefs.edit().remove(AUTO_BACKUP_CONTACT_SOURCES).putStringSet(AUTO_BACKUP_CONTACT_SOURCES, value).apply()
 
 private fun Int.ensureTwoDigits() = if (this < 10) "0$this" else toString()
 

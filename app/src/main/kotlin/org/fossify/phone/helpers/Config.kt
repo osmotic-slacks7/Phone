@@ -153,4 +153,8 @@ class Config(context: Context) : BaseConfig(context) {
     fun saveShortCodes(codes: List<ShortCode>) {
         shortCodes = Gson().toJson(codes.sortedBy { it.code })
     }
+
+    var autoBackupContactSources: Set<String>
+        get() = prefs.getStringSet(AUTO_BACKUP_CONTACT_SOURCES, setOf())!!
+        set(value) = prefs.edit().remove(AUTO_BACKUP_CONTACT_SOURCES).putStringSet(AUTO_BACKUP_CONTACT_SOURCES, value).apply()
 }
