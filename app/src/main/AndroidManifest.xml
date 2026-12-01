@@ -94,6 +94,19 @@
             android:parentActivityName=".activities.SettingsActivity" />
 
         <activity
+            android:name=".contacts.GroupsActivity"
+            android:configChanges="orientation"
+            android:exported="false"
+            android:label="@string/groups_label"
+            android:parentActivityName=".activities.MainActivity" />
+
+        <activity
+            android:name=".contacts.GroupContactsActivity"
+            android:configChanges="orientation"
+            android:exported="false"
+            android:parentActivityName=".contacts.GroupsActivity" />
+
+        <activity
             android:name=".contacts.ViewContactActivity"
             android:configChanges="orientation"
             android:exported="false"
