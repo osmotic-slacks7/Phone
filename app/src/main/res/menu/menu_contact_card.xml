@@ -6,4 +6,8 @@
         android:icon="@drawable/ic_edit_vector"
         android:title="@string/edit_contact"
         app:showAsAction="always" />
+    <item
+        android:id="@+id/contact_card_open_in_contacts"
+        android:title="@string/open_in_contacts_app"
+        app:showAsAction="never" />
 </menu>

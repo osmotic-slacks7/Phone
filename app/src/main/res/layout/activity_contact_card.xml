@@ -79,6 +79,14 @@
                 android:background="@drawable/contact_card_section_background"
                 android:orientation="vertical" />
 
+            <LinearLayout
+                android:id="@+id/contact_card_addresses"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/contact_card_section_gap"
+                android:background="@drawable/contact_card_section_background"
+                android:orientation="vertical" />
+
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -1,5 +1,7 @@
 package org.fossify.phone.activities
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.provider.ContactsContract.CommonDataKinds
 import android.view.LayoutInflater
@@ -13,12 +15,14 @@ import org.fossify.commons.extensions.getMyContactsCursor
 import org.fossify.commons.extensions.getPhoneNumberTypeText
 import org.fossify.commons.extensions.getProperPrimaryColor
 import org.fossify.commons.extensions.getProperTextColor
+import org.fossify.commons.extensions.launchActivityIntent
 import org.fossify.commons.extensions.launchSendSMSIntent
 import org.fossify.commons.extensions.sendEmailIntent
 import org.fossify.commons.extensions.updateTextColors
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.CONTACT_ID
 import org.fossify.commons.helpers.ContactsHelper
+import org.fossify.commons.helpers.FIRST_CONTACT_ID
 import org.fossify.commons.helpers.MyContactsContentProvider
 import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.commons.helpers.SimpleContactsHelper
@@ -48,7 +52,8 @@ class ContactCardActivity : SimpleActivity() {
             setupMaterialScrollListener(contactCardScrollview, contactCardAppbar)
             contactCardToolbar.setOnMenuItemClickListener { item ->
                 when (item.itemId) {
-                    R.id.contact_card_edit -> contact?.let { openContactInContactsApp(it) }
+                    R.id.contact_card_edit -> contact?.let { editContact(it) }
+                    R.id.contact_card_open_in_contacts -> contact?.let { openContactInContactsApp(it) }
                     else -> return@setOnMenuItemClickListener false
                 }
                 true
@@ -84,7 +89,7 @@ class ContactCardActivity : SimpleActivity() {
 
     private fun showContact(contact: Contact) {
         val sectionColor = getBottomNavigationBackgroundColor()
-        listOf(binding.contactCardNumbers, binding.contactCardShortCode, binding.contactCardEmails).forEach {
+        listOf(binding.contactCardNumbers, binding.contactCardShortCode, binding.contactCardEmails, binding.contactCardAddresses).forEach {
             it.background.mutate().setTint(sectionColor)
             it.removeAllViews()
         }
@@ -144,6 +149,34 @@ class ContactCardActivity : SimpleActivity() {
             ) { sendEmailIntent(email.value) }
         }
         binding.contactCardEmails.beVisibleIf(contact.emails.isNotEmpty())
+
+        // Addresses: tap to open in maps.
+        contact.addresses.forEach { address ->
+            val label = CommonDataKinds.StructuredPostal.getTypeLabel(resources, address.type, address.label).toString()
+            addRow(
+                parent = binding.contactCardAddresses,
+                icon = R.drawable.ic_place_vector,
+                value = address.value,
+                label = label
+            ) {
+                val uri = Uri.parse("geo:0,0?q=" + Uri.encode(address.value))
+                launchActivityIntent(Intent(Intent.ACTION_VIEW, uri))
+            }
+        }
+        binding.contactCardAddresses.beVisibleIf(contact.addresses.isNotEmpty())
+    }
+
+    /** Private (app-only) contacts can't be edited here, so they still go to the contacts app. */
+    private fun editContact(contact: Contact) {
+        val isPrivate = contact.rawId == contact.contactId && contact.rawId > FIRST_CONTACT_ID
+        if (isPrivate) {
+            openContactInContactsApp(contact)
+        } else {
+            Intent(this, ContactEditActivity::class.java).apply {
+                putExtra(CONTACT_ID, contact.rawId)
+                startActivity(this)
+            }
+        }
     }
 
     private fun editShortCode(contact: Contact) {
