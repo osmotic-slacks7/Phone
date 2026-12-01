@@ -1,5 +1,6 @@
 package org.fossify.phone.contacts
 
+import org.fossify.phone.activities.SimpleActivity
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Bitmap

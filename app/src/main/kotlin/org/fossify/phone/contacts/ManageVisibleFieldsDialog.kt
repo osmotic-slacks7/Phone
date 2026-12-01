@@ -1,5 +1,6 @@
 package org.fossify.phone.contacts
 
+import org.fossify.phone.activities.SimpleActivity
 import org.fossify.commons.activities.BaseSimpleActivity
 import org.fossify.commons.extensions.getAlertDialogBuilder
 import org.fossify.commons.extensions.setupDialogStuff
