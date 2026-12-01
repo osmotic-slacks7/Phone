@@ -36,4 +36,5 @@
     <dimen name="contact_actions_size">48dp</dimen>
     <dimen name="contact_icons_size">40dp</dimen>
     <dimen name="top_contact_image_height">300dp</dimen>
+    <dimen name="my_profile_image_size">64dp</dimen>
 </resources>

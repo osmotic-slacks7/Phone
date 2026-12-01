@@ -11,6 +11,7 @@ import org.fossify.commons.extensions.beVisibleIf
 import org.fossify.commons.extensions.getColorStateList
 import org.fossify.commons.extensions.getContrastColor
 import org.fossify.commons.extensions.getMyContactsCursor
+import org.fossify.commons.extensions.getProperTextColor
 import org.fossify.commons.extensions.hasPermission
 import org.fossify.commons.extensions.normalizeString
 import org.fossify.commons.extensions.underlineText
@@ -18,12 +19,16 @@ import org.fossify.commons.helpers.ContactsHelper
 import org.fossify.commons.helpers.MyContactsContentProvider
 import org.fossify.commons.helpers.PERMISSION_READ_CONTACTS
 import org.fossify.commons.helpers.SMT_PRIVATE
+import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.helpers.getProperText
 import org.fossify.commons.models.contacts.Contact
 import org.fossify.phone.R
 import org.fossify.phone.activities.MainActivity
 import org.fossify.phone.activities.SimpleActivity
 import org.fossify.phone.adapters.ContactsAdapter
+import org.fossify.phone.contacts.MyProfile
+import org.fossify.phone.contacts.MyProfileDialog
+import org.fossify.phone.contacts.getMyProfile
 import org.fossify.phone.databinding.FragmentContactsBinding
 import org.fossify.phone.databinding.FragmentLettersLayoutBinding
 import org.fossify.phone.extensions.handleGenericContactClick
@@ -36,6 +41,8 @@ class ContactsFragment(context: Context, attributeSet: AttributeSet) : MyViewPag
     RefreshItemsListener {
     private lateinit var binding: FragmentLettersLayoutBinding
     private var allContacts = ArrayList<Contact>()
+    private var myProfile: MyProfile? = null
+    private var isSearching = false
 
     override fun onFinishInflate() {
         super.onFinishInflate()
@@ -98,8 +105,11 @@ class ContactsFragment(context: Context, attributeSet: AttributeSet) : MyViewPag
                 }
             }
             (activity as MainActivity).cacheContacts()
+            val profile = if (context.hasPermission(PERMISSION_READ_CONTACTS)) context.getMyProfile() else null
 
             activity?.runOnUiThread {
+                myProfile = profile
+                setupProfileHeader()
                 gotContacts(contacts)
                 callback?.invoke()
             }
@@ -146,17 +156,52 @@ class ContactsFragment(context: Context, attributeSet: AttributeSet) : MyViewPag
         }
     }
 
+    private fun setupProfileHeader() {
+        val header = binding.fragmentProfileHeader
+        val hasPermission = context.hasPermission(PERMISSION_READ_CONTACTS)
+        header.root.beVisibleIf(hasPermission && !isSearching)
+        if (!hasPermission) {
+            return
+        }
+
+        val profile = myProfile
+        val textColor = context.getProperTextColor()
+        header.myProfileName.setTextColor(textColor)
+        header.myProfileSubtitle.setTextColor(textColor)
+        if (profile == null || profile.name.isEmpty()) {
+            header.myProfileName.text = context.getString(R.string.set_up_my_profile)
+            header.myProfileSubtitle.text = context.getString(R.string.my_profile_hint)
+        } else {
+            header.myProfileName.text = profile.name
+            header.myProfileSubtitle.text = profile.phone.ifEmpty { context.getString(R.string.my_profile) }
+        }
+
+        SimpleContactsHelper(context).loadContactImage(profile?.photoUri ?: "", header.myProfileImage, profile?.name ?: "")
+        header.root.setOnClickListener {
+            val simpleActivity = activity as? SimpleActivity ?: return@setOnClickListener
+            MyProfileDialog(simpleActivity, myProfile) {
+                refreshItems(false)
+            }
+        }
+    }
+
     private fun setupLetterFastScroller(contacts: ArrayList<Contact>) {
         binding.letterFastscroller.setupWithContacts(binding.fragmentList, contacts)
     }
 
     override fun onSearchClosed() {
+        isSearching = false
+        setupProfileHeader()
         binding.fragmentPlaceholder.beVisibleIf(allContacts.isEmpty())
         (binding.fragmentList.adapter as? ContactsAdapter)?.updateItems(allContacts)
         setupLetterFastScroller(allContacts)
     }
 
     override fun onSearchQueryChanged(text: String) {
+        if (!isSearching) {
+            isSearching = true
+            binding.fragmentProfileHeader.root.beGone()
+        }
         val fixedText = text.trim().replace("\\s+".toRegex(), " ")
         val shouldNormalize = fixedText.normalizeString() == fixedText
         val filtered = allContacts.filter { contact ->

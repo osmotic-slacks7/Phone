@@ -187,4 +187,8 @@
     <string name="target_contact_source">Target contact source</string>
     <string name="include_contact_sources">Include contact sources</string>
     <string name="filename_without_vcf">Filename (without .vcf)</string>
+    <string name="my_profile">My profile</string>
+    <string name="set_up_my_profile">Set up my profile</string>
+    <string name="my_profile_hint">Add your own name and number</string>
+    <string name="my_profile_saved">Profile saved</string>
 </resources>
