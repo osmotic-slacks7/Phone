@@ -234,7 +234,7 @@ class MainActivity : SimpleActivity() {
                 when (menuItem.itemId) {
                     R.id.clear_call_history -> clearCallHistory()
                     R.id.create_new_contact -> launchCreateNewContactIntent()
-                    R.id.groups -> startActivity(Intent(this, org.fossify.phone.contacts.GroupsActivity::class.java))
+                    R.id.groups -> startActivity(Intent(this@MainActivity, org.fossify.phone.contacts.GroupsActivity::class.java))
                     R.id.sort -> showSortingDialog(showCustomSorting = getCurrentFragment() is FavoritesFragment)
                     R.id.filter -> showFilterDialog()
                     R.id.more_apps_from_us -> launchMoreAppsFromUsIntent()
