@@ -5,7 +5,10 @@ import android.content.Intent
 import android.content.pm.ShortcutInfo
 import android.graphics.drawable.Icon
 import android.net.Uri
+import android.text.SpannableStringBuilder
+import android.text.Spanned
 import android.text.TextUtils
+import android.text.style.ForegroundColorSpan
 import android.util.TypedValue
 import android.view.*
 import android.widget.ImageView
@@ -29,6 +32,8 @@ import org.fossify.commons.models.contacts.Contact
 import org.fossify.commons.views.MyRecyclerView
 import org.fossify.phone.R
 import org.fossify.phone.activities.SimpleActivity
+import org.fossify.phone.dialogs.editContactShortCode
+import org.fossify.phone.helpers.findForNumbers
 import org.fossify.phone.extensions.areMultipleSIMsAvailable
 import org.fossify.phone.extensions.callContactWithSim
 import org.fossify.phone.extensions.config
@@ -52,6 +57,7 @@ class ContactsAdapter(
     ItemTouchHelperContract, MyRecyclerView.MyZoomListener {
 
     private var textToHighlight = highlightText
+    private var shortCodes = activity.config.getShortCodes()
     var fontSize: Float = activity.getTextSize()
     private var touchHelper: ItemTouchHelper? = null
     private var startReorderDragListener: StartReorderDragListener? = null
@@ -94,6 +100,7 @@ class ContactsAdapter(
             findItem(R.id.cab_create_shortcut).title = activity.getString(R.string.create_shortcut)
             findItem(R.id.cab_create_shortcut).isVisible = isOneItemSelected && isOreoPlus()
             findItem(R.id.cab_view_details).isVisible = isOneItemSelected
+            findItem(R.id.cab_short_code).isVisible = isOneItemSelected
             findItem(R.id.cab_block_unblock_contact).isVisible = isOneItemSelected && isNougatPlus()
             getCabBlockContactTitle { title ->
                 findItem(R.id.cab_block_unblock_contact).title = title
@@ -115,6 +122,7 @@ class ContactsAdapter(
             R.id.cab_send_sms -> sendSMS()
             R.id.cab_view_details -> viewContactDetails()
             R.id.cab_create_shortcut -> createShortcut()
+            R.id.cab_short_code -> editShortCode()
             R.id.cab_select_all -> selectAll()
         }
     }
@@ -259,6 +267,15 @@ class ContactsAdapter(
         activity.launchSendSMSIntent(recipient)
     }
 
+    private fun editShortCode() {
+        val contact = getSelectedItems().firstOrNull() ?: return
+        (activity as SimpleActivity).editContactShortCode(contact) {
+            shortCodes = activity.config.getShortCodes()
+            finishActMode()
+            notifyDataSetChanged()
+        }
+    }
+
     private fun viewContactDetails() {
         val contact = getSelectedItems().firstOrNull() ?: return
         activity.startContactDetailsIntent(contact)
@@ -398,6 +415,17 @@ class ContactsAdapter(
 
                         name.highlightTextFromNumbers(spacedTextToHighlight, properPrimaryColor)
                     }
+                }
+
+                // Show the contact's short code after the name, like "Mum  · 12".
+                val shortCode = shortCodes.findForNumbers(contact.phoneNumbers.map { it.value })
+                if (shortCode != null) {
+                    val label = "  \u00B7 ${shortCode.code}"
+                    text = SpannableStringBuilder(text).append(
+                        label,
+                        ForegroundColorSpan(properPrimaryColor),
+                        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                    )
                 }
             }
 
