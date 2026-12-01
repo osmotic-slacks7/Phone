@@ -40,3 +40,15 @@ fun Context.findShortCode(typed: String): ShortCode? {
     }
     return config.getShortCodes().firstOrNull { it.code == typed && it.number.isNotBlank() }
 }
+
+private fun numberKey(number: String) = number.filter { it.isDigit() }.takeLast(9)
+
+/** True when two phone numbers look like the same line, ignoring spaces and +61 / 0 prefixes. */
+fun isSameNumber(first: String, second: String): Boolean {
+    val a = numberKey(first)
+    return a.isNotEmpty() && a == numberKey(second)
+}
+
+/** The saved short code that rings one of [numbers], if any. */
+fun List<ShortCode>.findForNumbers(numbers: List<String>): ShortCode? =
+    firstOrNull { code -> numbers.any { isSameNumber(it, code.number) } }

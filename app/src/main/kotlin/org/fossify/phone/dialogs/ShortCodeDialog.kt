@@ -1,15 +1,23 @@
 package org.fossify.phone.dialogs
 
 import androidx.appcompat.app.AlertDialog
+import org.fossify.commons.dialogs.RadioGroupDialog
+import org.fossify.commons.extensions.beVisibleIf
 import org.fossify.commons.extensions.getAlertDialogBuilder
+import org.fossify.commons.extensions.getPhoneNumberTypeText
+import org.fossify.commons.extensions.getProperPrimaryColor
 import org.fossify.commons.extensions.setupDialogStuff
 import org.fossify.commons.extensions.toast
 import org.fossify.commons.extensions.value
 import org.fossify.phone.R
 import org.fossify.phone.activities.SimpleActivity
 import org.fossify.phone.databinding.DialogShortCodeBinding
+import org.fossify.phone.extensions.config
+import org.fossify.phone.helpers.findForNumbers
 import org.fossify.phone.helpers.isProtectedShortCode
 import org.fossify.phone.helpers.isValidShortCode
+import org.fossify.commons.models.RadioItem
+import org.fossify.commons.models.contacts.Contact
 import org.fossify.phone.models.ShortCode
 
 /**
@@ -20,6 +28,8 @@ class ShortCodeDialog(
     val activity: SimpleActivity,
     private val shortCode: ShortCode?,
     private val existingCodes: List<String>,
+    private val pickContact: (((name: String, number: String) -> Unit) -> Unit)? = null,
+    private val isEditing: Boolean = shortCode != null,
     callback: (ShortCode?) -> Unit
 ) {
     init {
@@ -29,14 +39,25 @@ class ShortCodeDialog(
                 shortCodeNumber.setText(shortCode.number)
                 shortCodeName.setText(shortCode.name)
             }
+
+            shortCodePickContact.beVisibleIf(pickContact != null)
+            shortCodePickContact.setTextColor(activity.getProperPrimaryColor())
+            shortCodePickContact.setOnClickListener {
+                pickContact?.invoke { name, number ->
+                    shortCodeNumber.setText(number)
+                    if (shortCodeName.value.isBlank()) {
+                        shortCodeName.setText(name)
+                    }
+                }
+            }
         }
 
-        val title = if (shortCode == null) R.string.add_short_code else R.string.edit_short_code
+        val title = if (isEditing) R.string.edit_short_code else R.string.add_short_code
         activity.getAlertDialogBuilder()
             .setPositiveButton(R.string.ok, null)
             .setNegativeButton(R.string.cancel, null)
             .apply {
-                if (shortCode != null) {
+                if (isEditing) {
                     setNeutralButton(R.string.delete) { _, _ -> callback(null) }
                 }
             }
@@ -60,5 +81,49 @@ class ShortCodeDialog(
                     }
                 }
             }
+    }
+}
+
+/** Lets the user pick one of a contact's numbers (asks only when there's more than one). */
+fun SimpleActivity.pickContactNumber(contact: Contact, callback: (String) -> Unit) {
+    val numbers = contact.phoneNumbers
+    when {
+        numbers.isEmpty() -> return
+        numbers.size == 1 -> callback(numbers.first().value)
+        else -> {
+            val items = numbers.mapIndexed { index, item ->
+                RadioItem(index, "${item.value} (${getPhoneNumberTypeText(item.type, item.label)})", item.value)
+            }
+            RadioGroupDialog(this, ArrayList(items)) { callback(it as String) }
+        }
+    }
+}
+
+/** Adds, edits or deletes the short code for [contact], saving straight away. */
+fun SimpleActivity.editContactShortCode(contact: Contact, onSaved: () -> Unit = {}) {
+    val codes = config.getShortCodes()
+    val existing = codes.findForNumbers(contact.phoneNumbers.map { it.value })
+    val name = contact.getNameToDisplay()
+    val save: (ShortCode?) -> Unit = { result ->
+        if (existing != null) {
+            codes.remove(existing)
+        }
+        if (result != null) {
+            codes.add(result)
+        }
+        config.saveShortCodes(codes)
+        onSaved()
+    }
+
+    val start: (String) -> Unit = { number ->
+        val prefilled = existing ?: ShortCode("", number, name)
+        val otherCodes = codes.filter { it !== existing }.map { it.code }
+        ShortCodeDialog(this, prefilled, otherCodes, isEditing = existing != null) { save(it) }
+    }
+
+    if (existing != null) {
+        start(existing.number)
+    } else {
+        pickContactNumber(contact, start)
     }
 }

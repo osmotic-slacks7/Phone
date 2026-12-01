@@ -37,6 +37,11 @@
         android:title="@string/block_contact"
         app:showAsAction="ifRoom" />
     <item
+        android:id="@+id/cab_short_code"
+        android:showAsAction="never"
+        android:title="@string/set_short_code"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/cab_create_shortcut"
         android:showAsAction="never"
         android:title="@string/create_shortcut"

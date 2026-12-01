@@ -33,6 +33,19 @@
 
         </org.fossify.commons.views.MyTextInputLayout>
 
+        <org.fossify.commons.views.MyTextView
+            android:id="@+id/short_code_pick_contact"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:paddingStart="@dimen/activity_margin"
+            android:paddingTop="@dimen/medium_margin"
+            android:paddingEnd="@dimen/activity_margin"
+            android:paddingBottom="@dimen/medium_margin"
+            android:text="@string/short_code_pick_contact"
+            android:textSize="@dimen/bigger_text_size"
+            android:textStyle="bold" />
+
         <org.fossify.commons.views.MyTextInputLayout
             android:id="@+id/short_code_number_hint"
             android:layout_width="match_parent"
