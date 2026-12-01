@@ -164,4 +164,15 @@
     <string name="suffix">Suffix</string>
     <string name="toggle_favorite">Toggle favorite</string>
     <string name="websites">Websites</string>
+    <string name="send_email_to_group">Send email to group</string>
+    <string name="send_sms_to_group">Send SMS to group</string>
+    <string name="add_contacts">Add contacts</string>
+    <string name="no_group_participants">This group is empty</string>
+    <string name="no_group_created">There are no contact groups on the device</string>
+    <string name="create_group">Create group</string>
+    <string name="groups_label">Groups</string>
+    <plurals name="delete_groups">
+        <item quantity="one">%d group</item>
+        <item quantity="other">%d groups</item>
+    </plurals>
 </resources>
