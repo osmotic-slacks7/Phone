@@ -64,7 +64,7 @@ import org.fossify.phone.extensions.config
 import org.fossify.phone.extensions.disableKeyboard
 import org.fossify.phone.extensions.getKeyEvent
 import org.fossify.phone.extensions.setupWithContacts
-import org.fossify.phone.extensions.startAddContactIntent
+import org.fossify.phone.extensions.launchCreateNewContactIntent
 import org.fossify.phone.extensions.startCallWithConfirmationCheck
 import org.fossify.phone.extensions.startContactDetailsIntent
 import org.fossify.phone.helpers.DIALPAD_TONE_LENGTH_MS
@@ -325,7 +325,7 @@ class DialpadActivity : SimpleActivity() {
     }
 
     private fun addNumberToContact() {
-        startAddContactIntent(binding.dialpadInput.value)
+        launchCreateNewContactIntent(binding.dialpadInput.value)
     }
 
     private fun dialpadPressed(char: Char, view: View?) {
