@@ -93,6 +93,12 @@
             android:parentActivityName=".activities.SettingsActivity" />
 
         <activity
+            android:name=".activities.ContactEditActivity"
+            android:configChanges="orientation"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".activities.ContactCardActivity"
             android:configChanges="orientation"
             android:exported="false" />
