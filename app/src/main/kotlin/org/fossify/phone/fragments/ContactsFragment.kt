@@ -181,7 +181,7 @@ class ContactsFragment(context: Context, attributeSet: AttributeSet) : MyViewPag
         val textColor = context.getProperTextColor()
         val cardColor = ContactLook.cardColor(context)
         val radius = resources.getDimension(R.dimen.oneui_card_radius)
-        val profileAvatarSize = resources.getDimensionPixelSize(R.dimen.oneui_profile_avatar)
+        val profileAvatarSize = resources.getDimensionPixelSize(R.dimen.one_ui_row_avatar_size)
 
         setBackgroundColor(ContactLook.pageColor(context))
         header.apply {
@@ -250,9 +250,9 @@ class ContactsFragment(context: Context, attributeSet: AttributeSet) : MyViewPag
             groupsCard.background = ContactLook.cardBackground(cardColor, radius)
             groupsImage.background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setColor(ColorUtils.setAlphaComponent(textColor, 50))
+                setColor(ColorUtils.blendARGB(cardColor, textColor, 0.28f))
             }
-            groupsImage.setColorFilter(textColor)
+            groupsImage.setColorFilter(cardColor)
             groupsCard.setOnClickListener {
                 simpleActivity.startActivity(Intent(simpleActivity, GroupsActivity::class.java))
             }

@@ -60,14 +60,14 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="@dimen/oneui_section_label_padding"
-        android:paddingTop="@dimen/activity_margin"
-        android:paddingBottom="@dimen/small_margin">
+        android:paddingTop="@dimen/medium_margin"
+        android:paddingBottom="@dimen/medium_margin">
 
         <ImageView
             android:id="@+id/favourites_label_icon"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:alpha="0.7"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:alpha="0.6"
             android:contentDescription="@null"
             android:src="@drawable/ic_star_vector" />
 
@@ -75,10 +75,10 @@
             android:id="@+id/favourites_label"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/normal_margin"
-            android:alpha="0.7"
+            android:layout_marginStart="@dimen/medium_margin"
+            android:alpha="0.6"
             android:text="@string/favourites_label"
-            android:textSize="@dimen/normal_text_size" />
+            android:textSize="@dimen/one_ui_section_title_size" />
     </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView
@@ -92,12 +92,12 @@
         android:id="@+id/my_profile_label"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:alpha="0.7"
+        android:alpha="0.6"
         android:paddingStart="@dimen/oneui_section_label_padding"
-        android:paddingTop="@dimen/activity_margin"
-        android:paddingBottom="@dimen/small_margin"
+        android:paddingTop="@dimen/big_margin"
+        android:paddingBottom="@dimen/medium_margin"
         android:text="@string/my_profile"
-        android:textSize="@dimen/normal_text_size" />
+        android:textSize="@dimen/one_ui_section_title_size" />
 
     <LinearLayout
         android:id="@+id/my_profile_card"
@@ -106,14 +106,14 @@
         android:clickable="true"
         android:focusable="true"
         android:gravity="center_vertical"
-        android:minHeight="@dimen/oneui_big_row_height"
+        android:minHeight="@dimen/one_ui_row_height"
         android:orientation="horizontal"
         android:paddingHorizontal="@dimen/activity_margin">
 
         <ImageView
             android:id="@+id/my_profile_image"
-            android:layout_width="@dimen/oneui_profile_avatar"
-            android:layout_height="@dimen/oneui_profile_avatar"
+            android:layout_width="@dimen/one_ui_row_avatar_size"
+            android:layout_height="@dimen/one_ui_row_avatar_size"
             android:contentDescription="@null" />
 
         <LinearLayout
@@ -129,7 +129,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textSize="@dimen/big_text_size" />
+                android:textSize="@dimen/one_ui_row_text_size" />
 
             <TextView
                 android:id="@+id/my_profile_subtitle"
@@ -147,20 +147,20 @@
         android:id="@+id/groups_card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/oneui_card_spacing"
+        android:layout_marginTop="@dimen/big_margin"
         android:clickable="true"
         android:focusable="true"
         android:gravity="center_vertical"
-        android:minHeight="@dimen/oneui_big_row_height"
+        android:minHeight="@dimen/one_ui_row_height"
         android:orientation="horizontal"
         android:paddingHorizontal="@dimen/activity_margin">
 
         <ImageView
             android:id="@+id/groups_image"
-            android:layout_width="@dimen/oneui_profile_avatar"
-            android:layout_height="@dimen/oneui_profile_avatar"
+            android:layout_width="@dimen/one_ui_row_avatar_size"
+            android:layout_height="@dimen/one_ui_row_avatar_size"
             android:contentDescription="@null"
-            android:padding="18dp"
+            android:padding="12dp"
             android:src="@drawable/ic_people_vector" />
 
         <TextView
@@ -170,6 +170,6 @@
             android:layout_marginStart="@dimen/activity_margin"
             android:layout_weight="1"
             android:text="@string/groups"
-            android:textSize="@dimen/big_text_size" />
+            android:textSize="@dimen/one_ui_row_text_size" />
     </LinearLayout>
 </LinearLayout>
