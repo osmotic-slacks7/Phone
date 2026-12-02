@@ -5,6 +5,8 @@ import android.content.Intent
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.GridLayoutManager
 import android.util.AttributeSet
 import org.fossify.commons.adapters.MyRecyclerViewAdapter
@@ -179,9 +181,19 @@ class ContactsFragment(context: Context, attributeSet: AttributeSet) : MyViewPag
         val textColor = context.getProperTextColor()
         val cardColor = ContactLook.cardColor(context)
         val radius = resources.getDimension(R.dimen.oneui_card_radius)
-        val profileAvatarSize = resources.getDimensionPixelSize(R.dimen.oneui_profile_avatar)
+        val profileAvatarSize = resources.getDimensionPixelSize(R.dimen.one_ui_row_avatar_size)
 
+        setBackgroundColor(ContactLook.pageColor(context))
         header.apply {
+            val topInset = ViewCompat.getRootWindowInsets(this@ContactsFragment)
+                ?.getInsets(WindowInsetsCompat.Type.systemBars())?.top ?: 0
+            contactsTitleRow.setPadding(contactsTitleRow.paddingLeft, topInset, contactsTitleRow.paddingRight, 0)
+            contactsTitle.setTextColor(textColor)
+            arrayOf(contactsTitleAdd, contactsTitleSearch, contactsTitleMore).forEach { it.setColorFilter(textColor) }
+            contactsTitleAdd.setOnClickListener { simpleActivity.launchCreateNewContactIntent() }
+            contactsTitleSearch.setOnClickListener { (simpleActivity as? MainActivity)?.openContactsSearch() }
+            contactsTitleMore.setOnClickListener { (simpleActivity as? MainActivity)?.showOverflowMenu(it) }
+
             favouritesLabel.setTextColor(textColor)
             favouritesLabelIcon.setColorFilter(textColor)
             myProfileLabel.setTextColor(textColor)
@@ -227,7 +239,9 @@ class ContactsFragment(context: Context, attributeSet: AttributeSet) : MyViewPag
                 ContactLook.initialsAvatar(context, profileName, profileAvatarSize)
             )
             myProfileCard.setOnClickListener {
-                MyProfileDialog(simpleActivity, myProfile) {
+                val mainActivity = simpleActivity as? MainActivity
+                val picker: (((android.net.Uri) -> Unit) -> Unit)? = mainActivity?.let { main -> { onPicked -> main.pickImage(onPicked) } }
+                MyProfileDialog(simpleActivity, myProfile, picker) {
                     refreshItems(false)
                 }
             }
@@ -236,9 +250,9 @@ class ContactsFragment(context: Context, attributeSet: AttributeSet) : MyViewPag
             groupsCard.background = ContactLook.cardBackground(cardColor, radius)
             groupsImage.background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setColor(ColorUtils.setAlphaComponent(textColor, 50))
+                setColor(ColorUtils.blendARGB(cardColor, textColor, 0.28f))
             }
-            groupsImage.setColorFilter(textColor)
+            groupsImage.setColorFilter(cardColor)
             groupsCard.setOnClickListener {
                 simpleActivity.startActivity(Intent(simpleActivity, GroupsActivity::class.java))
             }
