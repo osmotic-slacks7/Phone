@@ -49,4 +49,11 @@
     <dimen name="oneui_tile_height">168dp</dimen>
     <dimen name="oneui_tile_avatar">76dp</dimen>
     <dimen name="oneui_tile_radius">28dp</dimen>
+    <dimen name="oneui_card_padding">24dp</dimen>
+    <dimen name="oneui_contact_photo">96dp</dimen>
+    <dimen name="oneui_contact_name_size">30sp</dimen>
+    <dimen name="oneui_action_button">72dp</dimen>
+    <dimen name="oneui_action_gap">24dp</dimen>
+    <dimen name="oneui_bottom_bar_space">120dp</dimen>
+    <dimen name="oneui_contact_bar_width">320dp</dimen>
 </resources>

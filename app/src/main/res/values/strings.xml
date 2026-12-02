@@ -193,4 +193,5 @@
     <string name="my_profile_saved">Profile saved</string>
     <string name="favourites_label">Favourites</string>
     <string name="choose_contact_lists">Contact lists to show</string>
+    <string name="favourite_label">Favourite</string>
 </resources>

@@ -24,6 +24,7 @@ import org.fossify.commons.helpers.*
 import org.fossify.commons.models.PhoneNumber
 import org.fossify.commons.models.contacts.*
 import org.fossify.phone.R
+import org.fossify.phone.helpers.ContactLook
 import org.fossify.phone.dialogs.editContactShortCode
 import org.fossify.phone.extensions.config
 import org.fossify.phone.helpers.findForNumbers
@@ -53,7 +54,7 @@ class ViewContactActivity : ContactActivity() {
             return
         }
 
-        setupEdgeToEdge(padBottomSystem = listOf(binding.contactScrollview))
+        setupEdgeToEdge(padBottomSystem = listOf(binding.contactScrollview), moveBottomSystem = listOf(binding.contactBottomBar))
 
         showFields = config.showContactFields
         setupMenu()
@@ -200,9 +201,15 @@ class ViewContactActivity : ContactActivity() {
 
         if (contact!!.photoUri.isEmpty() && contact!!.photo == null) {
             showPhotoPlaceholder(binding.contactPhoto)
+            binding.contactPhoto.setImageBitmap(SimpleContactsHelper(this).getContactLetterIcon(contact!!.getNameToDisplay()))
+            binding.contactPhoto.setOnClickListener(null)
             binding.contactPhotoBottomShadow.beGone()
         } else {
-            updateContactPhoto(contact!!.photoUri, binding.contactPhoto, binding.contactPhotoBottomShadow, contact!!.photo)
+            currentContactPhotoPath = contact!!.photoUri
+            Glide.with(this)
+                .load(contact!!.photo ?: contact!!.photoUri)
+                .apply(RequestOptions.circleCropTransform())
+                .into(binding.contactPhoto)
             val options = RequestOptions()
                 .transform(FitCenter(), RoundedCorners(resources.getDimension(org.fossify.commons.R.dimen.normal_margin).toInt()))
 
@@ -241,6 +248,70 @@ class ViewContactActivity : ContactActivity() {
 
         updateTextColors(binding.contactScrollview)
         binding.contactToolbar.menu.findItem(R.id.open_with).isVisible = contact?.isPrivate() == false
+        setupOneUiLook()
+    }
+
+    /** Cards, round call / message buttons and the floating Favourite / Edit / Share bar. */
+    private fun setupOneUiLook() {
+        val textColor = getProperTextColor()
+        val cardColor = ContactLook.cardColor(this)
+        val radius = resources.getDimension(R.dimen.oneui_card_radius)
+        binding.contactWrapper.setBackgroundColor(ContactLook.pageColor(this))
+        binding.contactTopCard.background = ContactLook.cardBackground(cardColor, radius)
+        binding.contactDetailsCard.background = ContactLook.cardBackground(cardColor, radius)
+        binding.contactDetailsCard.beVisibleIf(
+            arrayOf(
+                binding.contactNumbersHolder, binding.contactShortCodeHolder, binding.contactEmailsHolder, binding.contactAddressesHolder,
+                binding.contactImsHolder, binding.contactEventsHolder, binding.contactWebsitesHolder, binding.contactGroupsHolder,
+                binding.contactSourcesHolder, binding.contactNotes, binding.contactRingtone, binding.contactOrganizationCompany
+            ).any { it.isVisible }
+        )
+
+        val buttonColor = androidx.core.graphics.ColorUtils.blendARGB(cardColor, textColor, 0.08f)
+        mapOf(
+            binding.contactStartCall to 0xFF34A853.toInt(),
+            binding.contactSendSms to 0xFF4285F4.toInt(),
+            binding.contactSendEmail to textColor
+        ).forEach { (button, tint) ->
+            button.background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(buttonColor)
+            }
+            button.applyColorFilter(tint)
+        }
+
+        val firstNumber = contact?.phoneNumbers?.firstOrNull()
+        binding.contactTopSubtitle.apply {
+            beVisibleIf(firstNumber != null)
+            if (firstNumber != null) {
+                val number = if (config.formatPhoneNumbers) firstNumber.value.formatPhoneNumber() else firstNumber.value
+                text = "${getPhoneNumberTypeText(firstNumber.type, firstNumber.label)} $number"
+            }
+            setTextColor(textColor)
+        }
+        binding.contactName.setTextColor(textColor)
+
+        binding.contactBottomBar.background = ContactLook.cardBackground(cardColor, resources.getDimension(R.dimen.bottom_bar_corner_radius))
+        arrayOf(binding.contactToggleFavorite, binding.contactBottomEditIcon, binding.contactBottomShareIcon).forEach { it.applyColorFilter(textColor) }
+        arrayOf(binding.contactToggleFavoriteLabel, binding.contactBottomEditIconLabel, binding.contactBottomShareIconLabel).forEach { it.setTextColor(textColor) }
+        binding.contactBottomFavourite.setOnClickListener { binding.contactToggleFavorite.performClick() }
+        binding.contactBottomEdit.setOnClickListener {
+            if (contact != null) {
+                launchEditContact(contact!!, false)
+            }
+        }
+        binding.contactBottomShare.setOnClickListener {
+            if (fullContact != null) {
+                shareContact(fullContact!!)
+            }
+        }
+
+        binding.contactToolbar.apply {
+            navigationIcon?.mutate()?.setTint(textColor)
+            overflowIcon?.mutate()?.setTint(textColor)
+            menu.findItem(R.id.edit).isVisible = false
+            menu.findItem(R.id.share).isVisible = false
+        }
     }
 
     private fun setupViewContact() {
