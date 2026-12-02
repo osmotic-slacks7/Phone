@@ -1,25 +1,66 @@
 package org.fossify.phone.contacts
 
 import android.content.Intent
+import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.provider.ContactsContract.Profile
 import androidx.appcompat.app.AlertDialog
 import org.fossify.commons.activities.BaseSimpleActivity
+import org.fossify.commons.extensions.beVisibleIf
 import org.fossify.commons.extensions.getAlertDialogBuilder
+import org.fossify.commons.extensions.getProperBackgroundColor
+import org.fossify.commons.extensions.getProperTextColor
 import org.fossify.commons.extensions.launchActivityIntent
 import org.fossify.commons.extensions.setupDialogStuff
 import org.fossify.commons.extensions.showKeyboard
 import org.fossify.commons.extensions.toast
 import org.fossify.commons.extensions.value
+import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.phone.R
 import org.fossify.phone.databinding.DialogMyProfileBinding
+import org.fossify.phone.helpers.ContactLook
 
-class MyProfileDialog(val activity: BaseSimpleActivity, val profile: MyProfile?, val callback: () -> Unit) {
+class MyProfileDialog(
+    val activity: BaseSimpleActivity,
+    val profile: MyProfile?,
+    private val pickPhoto: (((Uri) -> Unit) -> Unit)? = null,
+    val callback: () -> Unit
+) {
+    private var newPhoto: Uri? = null
+
     init {
         val binding = DialogMyProfileBinding.inflate(activity.layoutInflater).apply {
             myProfileNameValue.setText(profile?.name ?: "")
             myProfilePhoneValue.setText(profile?.phone ?: "")
             myProfileEmailValue.setText(profile?.email ?: "")
+        }
+
+        val avatarSize = activity.resources.getDimensionPixelSize(R.dimen.oneui_tile_avatar)
+        val name = profile?.name ?: ""
+        val textColor = activity.getProperTextColor()
+        binding.myProfilePhotoBadge.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(activity.getProperBackgroundColor())
+        }
+        binding.myProfilePhotoBadge.setColorFilter(textColor)
+        SimpleContactsHelper(activity).loadContactImage(
+            profile?.photoUri ?: "",
+            binding.myProfilePhoto,
+            name,
+            ContactLook.initialsAvatar(activity, name, avatarSize)
+        )
+        binding.myProfilePhotoHolder.beVisibleIf(pickPhoto != null)
+        binding.myProfilePhotoHolder.setOnClickListener {
+            pickPhoto?.invoke { uri ->
+                newPhoto = uri
+                SimpleContactsHelper(activity).loadContactImage(
+                    uri.toString(),
+                    binding.myProfilePhoto,
+                    name,
+                    ContactLook.initialsAvatar(activity, name, avatarSize)
+                )
+            }
         }
 
         val builder = activity.getAlertDialogBuilder()
@@ -45,7 +86,7 @@ class MyProfileDialog(val activity: BaseSimpleActivity, val profile: MyProfile?,
                 }
 
                 ensureBackgroundThread {
-                    val saved = activity.saveMyProfile(profile, name, phone, email)
+                    val saved = activity.saveMyProfile(profile, name, phone, email, newPhoto)
                     activity.runOnUiThread {
                         if (saved) {
                             activity.toast(R.string.my_profile_saved)

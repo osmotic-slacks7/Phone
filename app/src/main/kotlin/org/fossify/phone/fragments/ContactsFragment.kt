@@ -227,7 +227,9 @@ class ContactsFragment(context: Context, attributeSet: AttributeSet) : MyViewPag
                 ContactLook.initialsAvatar(context, profileName, profileAvatarSize)
             )
             myProfileCard.setOnClickListener {
-                MyProfileDialog(simpleActivity, myProfile) {
+                val mainActivity = simpleActivity as? MainActivity
+                val picker: (((android.net.Uri) -> Unit) -> Unit)? = mainActivity?.let { main -> { onPicked -> main.pickImage(onPicked) } }
+                MyProfileDialog(simpleActivity, myProfile, picker) {
                     refreshItems(false)
                 }
             }
