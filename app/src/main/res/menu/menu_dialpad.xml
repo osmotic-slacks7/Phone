@@ -7,7 +7,23 @@
         android:title="@string/add_number_to_contact"
         app:showAsAction="always" />
     <item
+        android:id="@+id/settings"
+        android:title="@string/settings"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/manage_short_codes"
         android:title="@string/short_codes"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/groups"
+        android:title="@string/groups_label"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/clear_call_history"
+        android:title="@string/clear_call_history"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/about"
+        android:title="@string/about"
         app:showAsAction="never" />
 </menu>
