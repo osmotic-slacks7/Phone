@@ -5,6 +5,8 @@ import android.content.Intent
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.GridLayoutManager
 import android.util.AttributeSet
 import org.fossify.commons.adapters.MyRecyclerViewAdapter
@@ -181,7 +183,17 @@ class ContactsFragment(context: Context, attributeSet: AttributeSet) : MyViewPag
         val radius = resources.getDimension(R.dimen.oneui_card_radius)
         val profileAvatarSize = resources.getDimensionPixelSize(R.dimen.oneui_profile_avatar)
 
+        setBackgroundColor(ContactLook.pageColor(context))
         header.apply {
+            val topInset = ViewCompat.getRootWindowInsets(this@ContactsFragment)
+                ?.getInsets(WindowInsetsCompat.Type.systemBars())?.top ?: 0
+            contactsTitleRow.setPadding(contactsTitleRow.paddingLeft, topInset, contactsTitleRow.paddingRight, 0)
+            contactsTitle.setTextColor(textColor)
+            arrayOf(contactsTitleAdd, contactsTitleSearch, contactsTitleMore).forEach { it.setColorFilter(textColor) }
+            contactsTitleAdd.setOnClickListener { simpleActivity.launchCreateNewContactIntent() }
+            contactsTitleSearch.setOnClickListener { (simpleActivity as? MainActivity)?.openContactsSearch() }
+            contactsTitleMore.setOnClickListener { (simpleActivity as? MainActivity)?.showOverflowMenu(it) }
+
             favouritesLabel.setTextColor(textColor)
             favouritesLabelIcon.setColorFilter(textColor)
             myProfileLabel.setTextColor(textColor)
