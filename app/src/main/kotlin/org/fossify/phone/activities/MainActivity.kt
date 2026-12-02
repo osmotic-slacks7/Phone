@@ -18,12 +18,10 @@ import androidx.viewpager.widget.ViewPager
 import com.google.android.material.snackbar.Snackbar
 import me.grantland.widget.AutofitHelper
 import org.fossify.commons.dialogs.ChangeViewTypeDialog
-import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.dialogs.PermissionRequiredDialog
 import org.fossify.commons.dialogs.RadioGroupDialog
 import org.fossify.commons.extensions.*
 import org.fossify.commons.helpers.*
-import org.fossify.commons.models.FAQItem
 import org.fossify.commons.models.RadioItem
 import org.fossify.commons.models.contacts.Contact
 import org.fossify.phone.BuildConfig
@@ -45,6 +43,11 @@ import org.fossify.phone.helpers.EXTRA_OPEN_TAB
 import org.fossify.phone.helpers.KeypadBottomBarItem
 import org.fossify.phone.helpers.OPEN_DIAL_PAD_AT_LAUNCH
 import org.fossify.phone.helpers.RecentsHelper
+import org.fossify.phone.helpers.confirmClearCallHistory
+import org.fossify.phone.helpers.launchAbout
+import org.fossify.phone.helpers.launchGroups
+import org.fossify.phone.helpers.launchSettings
+import org.fossify.phone.helpers.launchShortCodes
 import org.fossify.phone.helpers.setupKeypadBottomBar
 import org.fossify.phone.helpers.skipScreenAnimation
 import org.fossify.phone.helpers.tabsList
@@ -203,11 +206,9 @@ class MainActivity : SimpleActivity() {
     private fun refreshMenuItems() {
         val currentFragment = getCurrentFragment()
         binding.mainMenu.requireToolbar().menu.apply {
-            findItem(R.id.clear_call_history).isVisible = currentFragment == getRecentsFragment()
             findItem(R.id.sort).isVisible = currentFragment != getRecentsFragment()
             findItem(R.id.filter).isVisible = false // moved to Settings > Contacts
             findItem(R.id.create_new_contact).isVisible = currentFragment == getContactsFragment()
-            findItem(R.id.groups).isVisible = currentFragment == getContactsFragment() || currentFragment == getFavoritesFragment()
             findItem(R.id.change_view_type).isVisible = currentFragment == getFavoritesFragment()
             findItem(R.id.column_count).isVisible = currentFragment == getFavoritesFragment() && config.viewType == VIEW_TYPE_GRID
             findItem(R.id.more_apps_from_us).isVisible = resources.getBoolean(R.bool.is_google_play_build)
@@ -232,9 +233,12 @@ class MainActivity : SimpleActivity() {
 
             requireToolbar().setOnMenuItemClickListener { menuItem ->
                 when (menuItem.itemId) {
-                    R.id.clear_call_history -> clearCallHistory()
+                    R.id.clear_call_history -> confirmClearCallHistory {
+                        getRecentsFragment()?.refreshItems(invalidate = true)
+                    }
+                    R.id.manage_short_codes -> launchShortCodes()
                     R.id.create_new_contact -> launchCreateNewContactIntent()
-                    R.id.groups -> startActivity(Intent(this@MainActivity, org.fossify.phone.contacts.GroupsActivity::class.java))
+                    R.id.groups -> launchGroups()
                     R.id.sort -> showSortingDialog(showCustomSorting = getCurrentFragment() is FavoritesFragment)
                     R.id.filter -> showFilterDialog()
                     R.id.more_apps_from_us -> launchMoreAppsFromUsIntent()
@@ -282,16 +286,6 @@ class MainActivity : SimpleActivity() {
         }
     }
 
-    private fun clearCallHistory() {
-        val confirmationText = "${getString(R.string.clear_history_confirmation)}\n\n${getString(R.string.cannot_be_undone)}"
-        ConfirmationDialog(this, confirmationText) {
-            RecentsHelper(this).removeAllRecentCalls(this) {
-                runOnUiThread {
-                    getRecentsFragment()?.refreshItems(invalidate = true)
-                }
-            }
-        }
-    }
 
     @SuppressLint("NewApi")
     private fun checkShortcuts() {
@@ -623,28 +617,7 @@ class MainActivity : SimpleActivity() {
         }
     }
 
-    private fun launchSettings() {
-        hideKeyboard()
-        startActivity(Intent(applicationContext, SettingsActivity::class.java))
-    }
 
-    private fun launchAbout() {
-        val licenses = LICENSE_GLIDE or LICENSE_INDICATOR_FAST_SCROLL or LICENSE_AUTOFITTEXTVIEW
-
-        val faqItems = arrayListOf(
-            FAQItem(R.string.faq_1_title, R.string.faq_1_text),
-            FAQItem(R.string.faq_2_title, R.string.faq_2_text),
-            FAQItem(R.string.faq_3_title, R.string.faq_3_text),
-            FAQItem(R.string.faq_9_title_commons, R.string.faq_9_text_commons)
-        )
-
-        if (resources.getBoolean(R.bool.is_google_play_build)) {
-            faqItems.add(FAQItem(R.string.faq_2_title_commons, R.string.faq_2_text_commons))
-            faqItems.add(FAQItem(R.string.faq_6_title_commons, R.string.faq_6_text_commons))
-        }
-
-        startAboutActivity(R.string.app_name, licenses, BuildConfig.VERSION_NAME, faqItems, true)
-    }
 
     private fun showSortingDialog(showCustomSorting: Boolean) {
         ChangeSortingDialog(this, showCustomSorting) {

@@ -20,6 +20,20 @@
         android:title="@string/create_new_contact"
         app:showAsAction="ifRoom" />
     <item
+        android:id="@+id/change_view_type"
+        android:icon="@drawable/ic_change_view_vector"
+        android:title="@string/change_view_type"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/settings"
+        android:icon="@drawable/ic_settings_cog_vector"
+        android:title="@string/settings"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/manage_short_codes"
+        android:title="@string/short_codes"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/groups"
         android:icon="@drawable/ic_people_vector"
         android:title="@string/groups_label"
@@ -30,19 +44,9 @@
         android:title="@string/clear_call_history"
         app:showAsAction="never" />
     <item
-        android:id="@+id/change_view_type"
-        android:icon="@drawable/ic_change_view_vector"
-        android:title="@string/change_view_type"
-        app:showAsAction="ifRoom" />
-    <item
         android:id="@+id/column_count"
         android:icon="@drawable/ic_column_count_vector"
         android:title="@string/column_count"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/settings"
-        android:icon="@drawable/ic_settings_cog_vector"
-        android:title="@string/settings"
         app:showAsAction="never" />
     <item
         android:id="@+id/about"

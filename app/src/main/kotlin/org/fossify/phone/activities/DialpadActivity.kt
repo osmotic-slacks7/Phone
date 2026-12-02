@@ -74,6 +74,11 @@ import org.fossify.phone.helpers.KeypadBottomBarItem
 import org.fossify.phone.helpers.RecentsHelper
 import org.fossify.phone.helpers.ToneGeneratorHelper
 import org.fossify.phone.helpers.findShortCode
+import org.fossify.phone.helpers.confirmClearCallHistory
+import org.fossify.phone.helpers.launchAbout
+import org.fossify.phone.helpers.launchGroups
+import org.fossify.phone.helpers.launchSettings
+import org.fossify.phone.helpers.launchShortCodes
 import org.fossify.phone.helpers.setupKeypadBottomBar
 import org.fossify.phone.helpers.skipScreenAnimation
 import org.fossify.phone.models.SpeedDial
@@ -303,7 +308,11 @@ class DialpadActivity : SimpleActivity() {
         binding.dialpadToolbar.setOnMenuItemClickListener { menuItem ->
             when (menuItem.itemId) {
                 R.id.add_number_to_contact -> addNumberToContact()
-                R.id.manage_short_codes -> startActivity(Intent(this, ManageShortCodesActivity::class.java))
+                R.id.settings -> launchSettings()
+                R.id.manage_short_codes -> launchShortCodes()
+                R.id.groups -> launchGroups()
+                R.id.clear_call_history -> confirmClearCallHistory()
+                R.id.about -> launchAbout()
                 else -> return@setOnMenuItemClickListener false
             }
             return@setOnMenuItemClickListener true
