@@ -108,6 +108,7 @@ import org.fossify.commons.models.contacts.IM
 import org.fossify.commons.models.contacts.Organization
 import org.fossify.commons.views.MyAutoCompleteTextView
 import org.fossify.phone.R
+import org.fossify.phone.helpers.ContactLook
 import org.fossify.phone.databinding.ActivityEditContactBinding
 import org.fossify.phone.databinding.ItemEditAddressBinding
 import org.fossify.phone.databinding.ItemEditEmailBinding
@@ -159,8 +160,15 @@ class EditContactActivity : ContactActivity() {
         }
 
         setupEdgeToEdge(
-            padBottomImeAndSystem = listOf(binding.contactScrollview)
+            padBottomImeAndSystem = listOf(binding.contactScrollview),
+            moveBottomSystem = listOf(binding.contactBottomBar)
         )
+        binding.contactPhoto.outlineProvider = object : android.view.ViewOutlineProvider() {
+            override fun getOutline(view: android.view.View, outline: android.graphics.Outline) {
+                outline.setOval(0, 0, view.width, view.height)
+            }
+        }
+        binding.contactPhoto.clipToOutline = true
         setupMenu()
 
         val action = intent.action
@@ -340,6 +348,7 @@ class EditContactActivity : ContactActivity() {
         binding.contactChangePhoto.setOnLongClickListener { toast(R.string.change_photo); true; }
 
         setupFieldVisibility()
+        setupOneUiLook()
 
         binding.contactToggleFavorite.apply {
             setImageDrawable(getStarDrawable(contact!!.starred == 1))
@@ -486,6 +495,58 @@ class EditContactActivity : ContactActivity() {
             } catch (e: Exception) {
                 showErrorToast(e)
             }
+        }
+    }
+
+    /** One UI look: round photo, white cards per section and a floating Cancel / Save bar. */
+    private fun setupOneUiLook() {
+        val textColor = getProperTextColor()
+        val cardColor = ContactLook.cardColor(this)
+        val radius = resources.getDimension(R.dimen.oneui_card_radius)
+        binding.contactWrapper.setBackgroundColor(ContactLook.pageColor(this))
+
+        val cards = mapOf(
+            binding.editCardName to null,
+            binding.editCardNumbers to binding.contactNumbersImage,
+            binding.editCardEmails to binding.contactEmailsImage,
+            binding.editCardAddresses to binding.contactAddressesImage,
+            binding.editCardIms to binding.contactImsImage,
+            binding.editCardEvents to binding.contactEventsImage,
+            binding.editCardNotes to binding.contactNotesImage,
+            binding.editCardRingtone to binding.contactRingtoneImage,
+            binding.editCardOrganization to binding.contactOrganizationImage,
+            binding.editCardWebsites to binding.contactWebsitesImage,
+            binding.editCardGroups to binding.contactGroupsImage,
+            binding.editCardSource to binding.contactSourceImage
+        )
+        cards.forEach { (card, icon) ->
+            card.background = ContactLook.cardBackground(cardColor, radius)
+            card.beVisibleIf(icon == null || icon.visibility != android.view.View.GONE)
+        }
+
+        binding.contactChangePhoto.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            setColor(androidx.core.graphics.ColorUtils.blendARGB(cardColor, getProperPrimaryColor(), 0.2f))
+        }
+        binding.contactChangePhoto.applyColorFilter(textColor)
+        binding.contactToggleFavorite.applyColorFilter(textColor)
+
+        binding.contactBottomBar.background = ContactLook.cardBackground(cardColor, resources.getDimension(R.dimen.bottom_bar_corner_radius))
+        binding.contactBottomCancel.setTextColor(textColor)
+        binding.contactBottomSave.setTextColor(textColor)
+        binding.contactBottomDivider.setBackgroundColor(ContactLook.dividerColor(this))
+        binding.contactBottomCancel.setOnClickListener {
+            maybeShowUnsavedChangesDialog {
+                hideKeyboard()
+                finish()
+            }
+        }
+        binding.contactBottomSave.setOnClickListener { saveContact() }
+
+        binding.contactToolbar.apply {
+            navigationIcon?.mutate()?.setTint(textColor)
+            overflowIcon?.mutate()?.setTint(textColor)
+            menu.findItem(R.id.save)?.isVisible = false
         }
     }
 

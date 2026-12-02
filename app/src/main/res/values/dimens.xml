@@ -56,4 +56,6 @@
     <dimen name="oneui_action_gap">24dp</dimen>
     <dimen name="oneui_bottom_bar_space">120dp</dimen>
     <dimen name="oneui_contact_bar_width">320dp</dimen>
+    <dimen name="oneui_edit_photo">160dp</dimen>
+    <dimen name="oneui_photo_badge">52dp</dimen>
 </resources>
