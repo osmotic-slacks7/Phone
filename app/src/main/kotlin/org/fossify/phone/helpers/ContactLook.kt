@@ -81,9 +81,25 @@ object ContactLook {
         canvas.drawText(text, sizePx / 2f, y, paint)
     }
 
+    private fun isLight(color: Int) = ColorUtils.calculateLuminance(color) > 0.5
+
+    /** One UI puts white cards on a light grey page, and lighter cards on a dark page. */
+    fun pageColor(context: Context): Int {
+        val background = context.getProperBackgroundColor()
+        return if (isLight(background)) {
+            ColorUtils.blendARGB(background, context.getProperTextColor(), 0.05f)
+        } else {
+            background
+        }
+    }
+
     fun cardColor(context: Context): Int {
         val background = context.getProperBackgroundColor()
-        return ColorUtils.blendARGB(background, context.getProperTextColor(), 0.07f)
+        return if (isLight(background)) {
+            ColorUtils.blendARGB(background, Color.WHITE, 0.7f)
+        } else {
+            ColorUtils.blendARGB(background, context.getProperTextColor(), 0.07f)
+        }
     }
 
     fun dividerColor(context: Context): Int {

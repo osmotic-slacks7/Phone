@@ -233,6 +233,66 @@ class MainActivity : SimpleActivity() {
             findItem(R.id.column_count).isVisible = currentFragment == getFavoritesFragment() && config.viewType == VIEW_TYPE_GRID
             findItem(R.id.more_apps_from_us).isVisible = resources.getBoolean(R.bool.is_google_play_build)
         }
+        updateTopBarVisibility()
+    }
+
+    private fun handleMenuItem(itemId: Int): Boolean {
+        when (itemId) {
+            R.id.clear_call_history -> confirmClearCallHistory {
+                getRecentsFragment()?.refreshItems(invalidate = true)
+            }
+            R.id.manage_short_codes -> launchShortCodes()
+            R.id.create_new_contact -> launchCreateNewContactIntent()
+            R.id.groups -> launchGroups()
+            R.id.sort -> showSortingDialog(showCustomSorting = getCurrentFragment() is FavoritesFragment)
+            R.id.filter -> showFilterDialog()
+            R.id.more_apps_from_us -> launchMoreAppsFromUsIntent()
+            R.id.settings -> launchSettings()
+            R.id.change_view_type -> changeViewType()
+            R.id.column_count -> changeColumnCount()
+            R.id.about -> launchAbout()
+            else -> return false
+        }
+        return true
+    }
+
+    /** The same ⋮ items as the top bar, for the Contacts heading's own ⋮ button. */
+    fun showOverflowMenu(anchor: android.view.View) {
+        android.widget.PopupMenu(this, anchor).apply {
+            inflate(R.menu.menu)
+            val shown = setOf(R.id.settings, R.id.manage_short_codes, R.id.groups, R.id.clear_call_history, R.id.about)
+            for (i in 0 until menu.size()) {
+                val item = menu.getItem(i)
+                item.isVisible = item.itemId in shown
+            }
+            setOnMenuItemClickListener { handleMenuItem(it.itemId) }
+            show()
+        }
+    }
+
+    /** Shows the search bar from the Contacts heading's search button. */
+    fun openContactsSearch() {
+        updateTopBarVisibility(forceShow = true)
+        binding.mainMenu.post {
+            binding.mainMenu.focusView()
+            showKeyboard(binding.mainMenu.binding.topToolbarSearch)
+        }
+    }
+
+    /** The Contacts tab has its own One UI style heading, so the search bar hides there until searching. */
+    private fun updateTopBarVisibility(forceShow: Boolean = false) {
+        val hide = !forceShow && getCurrentFragment() is ContactsFragment && !binding.mainMenu.isSearchOpen
+        binding.mainMenu.apply {
+            val wanted = if (hide) 0 else android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+            if (layoutParams.height != wanted) {
+                layoutParams = layoutParams.apply { height = wanted }
+            }
+            visibility = if (hide) android.view.View.INVISIBLE else android.view.View.VISIBLE
+        }
+        val onContacts = getCurrentFragment() is ContactsFragment
+        binding.mainHolder.setBackgroundColor(
+            if (onContacts) org.fossify.phone.helpers.ContactLook.pageColor(this) else getProperBackgroundColor()
+        )
     }
 
     private fun setupOptionsMenu() {
@@ -245,6 +305,7 @@ class MainActivity : SimpleActivity() {
                 getAllFragments().forEach {
                     it?.onSearchQueryChanged("")
                 }
+                updateTopBarVisibility()
             }
 
             onSearchTextChangedListener = { text ->
@@ -252,23 +313,7 @@ class MainActivity : SimpleActivity() {
             }
 
             requireToolbar().setOnMenuItemClickListener { menuItem ->
-                when (menuItem.itemId) {
-                    R.id.clear_call_history -> confirmClearCallHistory {
-                        getRecentsFragment()?.refreshItems(invalidate = true)
-                    }
-                    R.id.manage_short_codes -> launchShortCodes()
-                    R.id.create_new_contact -> launchCreateNewContactIntent()
-                    R.id.groups -> launchGroups()
-                    R.id.sort -> showSortingDialog(showCustomSorting = getCurrentFragment() is FavoritesFragment)
-                    R.id.filter -> showFilterDialog()
-                    R.id.more_apps_from_us -> launchMoreAppsFromUsIntent()
-                    R.id.settings -> launchSettings()
-                    R.id.change_view_type -> changeViewType()
-                    R.id.column_count -> changeColumnCount()
-                    R.id.about -> launchAbout()
-                    else -> return@setOnMenuItemClickListener false
-                }
-                return@setOnMenuItemClickListener true
+                handleMenuItem(menuItem.itemId)
             }
         }
     }
