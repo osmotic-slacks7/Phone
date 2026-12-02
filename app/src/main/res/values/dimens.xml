@@ -21,9 +21,9 @@
     <dimen name="dialpad_letters_text_size">12dp</dimen>
     <dimen name="bottom_bar_corner_radius">32dp</dimen>
     <dimen name="bottom_bar_bottom_gap">24dp</dimen>
-    <dimen name="bottom_bar_height">68dp</dimen>
+    <dimen name="bottom_bar_height">72dp</dimen>
     <dimen name="bottom_bar_item_corner_radius">28dp</dimen>
-    <dimen name="bottom_bar_item_min_width">96dp</dimen>
+    <dimen name="bottom_bar_item_min_width">108dp</dimen>
     <dimen name="bottom_bar_icon_size">24dp</dimen>
     <dimen name="dialpad_voicemail_icon_size">20dp</dimen>
     <dimen name="contact_card_corner_radius">24dp</dimen>

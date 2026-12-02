@@ -205,7 +205,7 @@ class MainActivity : SimpleActivity() {
         binding.mainMenu.requireToolbar().menu.apply {
             findItem(R.id.clear_call_history).isVisible = currentFragment == getRecentsFragment()
             findItem(R.id.sort).isVisible = currentFragment != getRecentsFragment()
-            findItem(R.id.filter).isVisible = currentFragment != getRecentsFragment()
+            findItem(R.id.filter).isVisible = false // moved to Settings > Contacts
             findItem(R.id.create_new_contact).isVisible = currentFragment == getContactsFragment()
             findItem(R.id.groups).isVisible = currentFragment == getContactsFragment() || currentFragment == getFavoritesFragment()
             findItem(R.id.change_view_type).isVisible = currentFragment == getFavoritesFragment()

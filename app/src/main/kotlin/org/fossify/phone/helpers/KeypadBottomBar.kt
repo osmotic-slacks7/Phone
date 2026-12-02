@@ -36,7 +36,9 @@ fun Activity.setupKeypadBottomBar(
 
     items.forEach { (item, view) ->
         view.setOnClickListener {
-            if (item != selected) {
+            // Compare with the item highlighted right now, not the one selected when the bar was set up,
+            // otherwise a tab can ignore taps after switching away from it by swiping.
+            if (item != bar.bottomBar.tag) {
                 onItemClick(item)
             }
         }
@@ -53,6 +55,7 @@ fun Activity.setupKeypadBottomBar(
 
 /** Moves the pill highlight to [selected] without changing the click handling. */
 fun Activity.updateKeypadBottomBarSelection(bar: KeypadBottomBarBinding, selected: KeypadBottomBarItem) {
+    bar.bottomBar.tag = selected
     val highlight = getProperTextColor().adjustAlpha(SELECTED_ITEM_ALPHA)
     mapOf(
         KeypadBottomBarItem.KEYPAD to bar.bottomBarKeypad,

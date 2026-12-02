@@ -46,6 +46,7 @@ import org.fossify.phone.contacts.scheduleNextAutomaticBackup
 import org.fossify.phone.contacts.tryImportContactsFromFile
 import org.fossify.phone.databinding.ActivitySettingsBinding
 import org.fossify.phone.dialogs.ExportCallHistoryDialog
+import org.fossify.phone.dialogs.FilterContactSourcesDialog
 import org.fossify.phone.dialogs.ManageVisibleTabsDialog
 import org.fossify.phone.extensions.canLaunchAccountsConfiguration
 import org.fossify.phone.extensions.config
@@ -126,6 +127,7 @@ class SettingsActivity : SimpleActivity() {
         setupLanguage()
         setupManageBlockedNumbers()
         setupContactsSettings()
+        setupContactLists()
         setupManageSpeedDial()
         setupManageShortCodes()
         setupChangeDateTimeFormat()
@@ -264,6 +266,12 @@ class SettingsActivity : SimpleActivity() {
                 settingsShowPhoneNumbers.toggle()
                 config.showPhoneNumbers = settingsShowPhoneNumbers.isChecked
             }
+        }
+    }
+
+    private fun setupContactLists() {
+        binding.settingsContactListsHolder.setOnClickListener {
+            FilterContactSourcesDialog(this) {}
         }
     }
 
