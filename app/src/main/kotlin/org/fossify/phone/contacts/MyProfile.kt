@@ -3,14 +3,18 @@ package org.fossify.phone.contacts
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.provider.ContactsContract
 import android.provider.ContactsContract.CommonDataKinds.Email
 import android.provider.ContactsContract.CommonDataKinds.Phone
+import android.provider.ContactsContract.CommonDataKinds.Photo
 import android.provider.ContactsContract.CommonDataKinds.StructuredName
 import android.provider.ContactsContract.Data
 import android.provider.ContactsContract.Profile
 import android.provider.ContactsContract.RawContacts
+import java.io.ByteArrayOutputStream
 
 /**
  * The device owner's own card ("Me"), stored in Android's profile table, the same place
@@ -26,6 +30,7 @@ data class MyProfile(
     val email: String,
     val emailDataId: Long?,
     val photoUri: String,
+    val photoDataId: Long? = null,
 )
 
 private val profileDataUri: Uri = Uri.withAppendedPath(Profile.CONTENT_URI, ContactsContract.Contacts.Data.CONTENT_DIRECTORY)
@@ -39,6 +44,7 @@ fun Context.getMyProfile(): MyProfile? {
         var phoneDataId: Long? = null
         var email = ""
         var emailDataId: Long? = null
+        var photoDataId: Long? = null
 
         val projection = arrayOf(Data._ID, Data.RAW_CONTACT_ID, Data.MIMETYPE, Data.DATA1, Data.IS_PRIMARY)
         contentResolver.query(profileDataUri, projection, null, null, "${Data.IS_PRIMARY} DESC")?.use { cursor ->
@@ -63,6 +69,10 @@ fun Context.getMyProfile(): MyProfile? {
                         phoneDataId = id
                     }
 
+                    Photo.CONTENT_ITEM_TYPE -> if (photoDataId == null) {
+                        photoDataId = id
+                    }
+
                     Email.CONTENT_ITEM_TYPE -> if (emailDataId == null) {
                         email = value
                         emailDataId = id
@@ -84,7 +94,7 @@ fun Context.getMyProfile(): MyProfile? {
         if (rawContactId == -1L) {
             null
         } else {
-            MyProfile(rawContactId, name, nameDataId, phone, phoneDataId, email, emailDataId, photoUri)
+            MyProfile(rawContactId, name, nameDataId, phone, phoneDataId, email, emailDataId, photoUri, photoDataId)
         }
     } catch (e: Exception) {
         null
@@ -92,7 +102,7 @@ fun Context.getMyProfile(): MyProfile? {
 }
 
 /** Returns true when the profile was saved. Runs on a background thread. */
-fun Context.saveMyProfile(existing: MyProfile?, name: String, phone: String, email: String): Boolean {
+fun Context.saveMyProfile(existing: MyProfile?, name: String, phone: String, email: String, newPhoto: Uri? = null): Boolean {
     return try {
         val rawContactId = existing?.rawContactId ?: run {
             val values = ContentValues().apply {
@@ -116,10 +126,41 @@ fun Context.saveMyProfile(existing: MyProfile?, name: String, phone: String, ema
             put(Email.ADDRESS, it)
             put(Email.TYPE, Email.TYPE_HOME)
         }
+        if (newPhoto != null) {
+            saveProfilePhoto(rawContactId, existing?.photoDataId, newPhoto)
+        }
         true
     } catch (e: Exception) {
         false
     }
+}
+
+private const val PROFILE_PHOTO_MAX_SIZE = 720
+
+private fun Context.saveProfilePhoto(rawContactId: Long, oldDataId: Long?, uri: Uri) {
+    val original = contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) } ?: return
+    val scale = minOf(1f, PROFILE_PHOTO_MAX_SIZE.toFloat() / maxOf(original.width, original.height))
+    val bitmap = if (scale < 1f) {
+        Bitmap.createScaledBitmap(original, (original.width * scale).toInt(), (original.height * scale).toInt(), true)
+    } else {
+        original
+    }
+    val bytes = ByteArrayOutputStream().use { stream ->
+        bitmap.compress(Bitmap.CompressFormat.JPEG, 90, stream)
+        stream.toByteArray()
+    }
+
+    if (oldDataId != null) {
+        contentResolver.delete(ContentUris.withAppendedId(Data.CONTENT_URI, oldDataId), null, null)
+    }
+
+    val values = ContentValues().apply {
+        put(Data.RAW_CONTACT_ID, rawContactId)
+        put(Data.MIMETYPE, Photo.CONTENT_ITEM_TYPE)
+        put(Data.IS_SUPER_PRIMARY, 1)
+        put(Photo.PHOTO, bytes)
+    }
+    contentResolver.insert(Data.CONTENT_URI, values)
 }
 
 private fun Context.replaceProfileValue(

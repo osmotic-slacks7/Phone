@@ -58,6 +58,26 @@ import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 
 class MainActivity : SimpleActivity() {
+    private var onImagePicked: ((android.net.Uri) -> Unit)? = null
+    private val pickImageLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            onImagePicked?.invoke(uri)
+        }
+        onImagePicked = null
+    }
+
+    /** Lets screens inside the main activity (like My profile) pick a photo from the gallery. */
+    fun pickImage(callback: (android.net.Uri) -> Unit) {
+        onImagePicked = callback
+        pickImageLauncher.launch(
+            androidx.activity.result.PickVisualMediaRequest(
+                androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly
+            )
+        )
+    }
+
     override var isSearchBarEnabled = true
     
     private val binding by viewBinding(ActivityMainBinding::inflate)
