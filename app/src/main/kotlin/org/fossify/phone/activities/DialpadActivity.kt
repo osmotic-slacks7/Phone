@@ -119,6 +119,10 @@ class DialpadActivity : SimpleActivity() {
                 padBottomImeAndSystem = listOf(dialpadHolder)
             )
             setupMaterialScrollListener(binding.dialpadList, binding.dialpadAppbar)
+            // The holder doesn't clip its children (for the call button shadow), so clip the
+            // suggestion list to its own bounds, or rows draw under the typed number.
+            dialpadList.outlineProvider = android.view.ViewOutlineProvider.BOUNDS
+            dialpadList.clipToOutline = true
         }
 
         if (checkAppSideloading()) {
