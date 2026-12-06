@@ -53,7 +53,7 @@
             android:visibility="gone"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:clipToPadding="false"
+            android:clipToPadding="true"
             android:scrollbars="none"
             app:layoutManager="org.fossify.commons.views.MyLinearLayoutManager"
             app:layout_constraintBottom_toTopOf="@+id/dialpad_input"

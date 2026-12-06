@@ -116,7 +116,7 @@ class DialpadActivity : SimpleActivity() {
 
         binding.apply {
             setupEdgeToEdge(
-                padBottomImeAndSystem = listOf(dialpadList, dialpadHolder)
+                padBottomImeAndSystem = listOf(dialpadHolder)
             )
             setupMaterialScrollListener(binding.dialpadList, binding.dialpadAppbar)
         }
