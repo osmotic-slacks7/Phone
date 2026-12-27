@@ -440,9 +440,12 @@ class DialpadActivity : SimpleActivity() {
         val shortCode = findShortCode(text)
         if (shortCode != null) {
             val target = shortCode.name.ifBlank { shortCode.number }
-            binding.dialpadPlaceholder.text = getString(R.string.short_code_calling, shortCode.code, target)
+            // just the name, in normal type (chris asked for this instead of "Short code X calls Y")
+            binding.dialpadPlaceholder.text = target
+            binding.dialpadPlaceholder.setTypeface(null, android.graphics.Typeface.NORMAL)
         } else {
             binding.dialpadPlaceholder.setText(R.string.no_contacts_found)
+            binding.dialpadPlaceholder.setTypeface(null, android.graphics.Typeface.ITALIC)
         }
         binding.dialpadPlaceholder.beVisibleIf(isTyping && (filtered.isEmpty() || shortCode != null))
         binding.dialpadList.beVisibleIf(isTyping && filtered.isNotEmpty() && shortCode == null)
